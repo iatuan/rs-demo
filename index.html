@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ranked Stocks">
+<title>Ranked Stocks app demo</title>
+<meta name="claude:search" content="A clickable demo of the Ranked Stocks mobile app with sample data. You swipe through a Brief of investment theses, answer each with a red, yellow or green ball, and see your conviction, valuation and track record build up. Phone-sized dark and light themes with a bottom tab bar; an app prototype or product walkthrough.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#07090A;--card:#0D1113;--line:rgba(255,255,255,.07);--line2:rgba(255,255,255,.16);--fg:#E6EDEA;--mut:#A9B6B1;--acc:#12D67E;--acc-ink:#07090A;--acc-bg:rgba(18,214,126,.14);--chip:rgba(255,255,255,.06);--glass:rgba(22,28,31,.55);--hdr:rgba(7,9,10,.72);--elite:#12D67E;--strong:#86CE4F;--neutral:#E0A32E;--weak:#EC5B4E;--cta:#12D67E;--cta-ink:#07090A;--page:#000;--shadow:0 10px 30px rgba(0,0,0,.35);--no:#EC5B4E;--maybe:#E8B021;--yes:#12D67E;--logo:#3DCA8B;--hdr-clear:linear-gradient(rgba(7,9,10,.72),transparent);--hdr-blur:none}
+:root[data-theme=light]{--bg:#F3F1EC;--card:#FFFFFF;--line:#E6E1D7;--line2:#D3CCBE;--fg:#14171A;--mut:#5E5952;--acc:#0B7445;--acc-ink:#FFFFFF;--acc-bg:#DDF0E6;--chip:#FFFFFF;--glass:rgba(255,255,255,.6);--hdr:rgba(243,241,236,.82);--elite:#0E8F55;--strong:#3D6E20;--neutral:#8A5D0A;--weak:#B33A2E;--cta:#14171A;--cta-ink:#FFFFFF;--page:#DAD6CC;--shadow:0 10px 30px rgba(20,23,26,.12);--hdr-clear:rgba(243,241,236,.86);--hdr-blur:blur(22px)}
+@media (prefers-color-scheme:light){:root:not([data-theme]){--bg:#F3F1EC;--card:#FFFFFF;--line:#E6E1D7;--line2:#D3CCBE;--fg:#14171A;--mut:#5E5952;--acc:#0B7445;--acc-ink:#FFFFFF;--acc-bg:#DDF0E6;--chip:#FFFFFF;--glass:rgba(255,255,255,.6);--hdr:rgba(243,241,236,.82);--elite:#0E8F55;--strong:#3D6E20;--neutral:#8A5D0A;--weak:#B33A2E;--cta:#14171A;--cta-ink:#FFFFFF;--page:#DAD6CC;--shadow:0 10px 30px rgba(20,23,26,.12);--hdr-clear:rgba(243,241,236,.86);--hdr-blur:blur(22px)}}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--page);color:var(--fg);font-family:'IBM Plex Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased;display:flex;align-items:center;justify-content:center}
+.m{font-family:'IBM Plex Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.phone{position:relative;width:100%;max-width:430px;height:100dvh;max-height:900px;background:var(--bg);overflow:hidden}
+@media (max-width:519px){body{align-items:flex-start;background:var(--bg);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}.phone{height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom))}}
+@media (min-width:520px){.phone{border-radius:38px;box-shadow:0 30px 80px rgba(0,0,0,.45);height:min(880px,calc(100dvh - 32px))}}
+#hdr{position:absolute;left:0;right:0;top:0;z-index:20;min-height:88px;padding:36px 16px 10px;display:flex;align-items:center;gap:10px;background:var(--hdr);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
+#hdr.clear{background:var(--hdr-clear);backdrop-filter:var(--hdr-blur);-webkit-backdrop-filter:var(--hdr-blur)}
+#hdr h1{margin:0;font-size:24px;line-height:1.1;font-weight:600;letter-spacing:-.01em}
+#hdr .sub{font-size:10px;letter-spacing:.1em;color:var(--mut);text-transform:uppercase}
+.rb{width:44px;height:44px;flex:none;border-radius:999px;border:1px solid var(--line2);background:var(--chip);display:flex;align-items:center;justify-content:center}
+#view{position:absolute;inset:0;overflow-y:auto;padding:98px 16px 120px;display:flex;flex-direction:column;gap:12px;scrollbar-width:none}
+#view::-webkit-scrollbar{display:none}
+#view>*{flex:none}
+#view.brief{padding:0;gap:0;scroll-snap-type:y mandatory;overscroll-behavior:contain;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}
+#view.brief input{user-select:text;-webkit-user-select:text}
+.card{border-radius:22px;background:var(--card);border:1px solid var(--line);padding:16px 18px}
+.lab{font-size:10px;letter-spacing:.14em;color:var(--mut);text-transform:uppercase}
+.row{display:flex;align-items:center;gap:12px;min-height:52px;border-bottom:1px solid var(--line);width:100%;text-align:left}
+.row:last-child{border-bottom:0}
+.mut{color:var(--mut)}
+.pill{height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--line2);font-size:11px;display:inline-flex;align-items:center;white-space:nowrap;color:var(--mut)}
+.pill.on{background:var(--acc-bg);border-color:var(--acc);color:var(--acc)}
+.tag{padding:2px 8px;border-radius:999px;background:var(--acc-bg);color:var(--acc);font-size:10px;letter-spacing:.04em;white-space:nowrap}
+.seg{display:grid;gap:4px;padding:4px;border-radius:999px;background:var(--chip);border:1px solid var(--line)}
+.seg button{height:38px;border-radius:999px;font-size:13px;color:var(--mut)}
+.seg button.on{background:var(--line2);color:var(--fg);font-weight:600}
+.cta{height:52px;border-radius:999px;background:var(--cta);color:var(--cta-ink);font-size:15px;font-weight:600;width:100%}
+.ghost{height:48px;border-radius:999px;border:1px solid var(--line2);font-size:14px;font-weight:600;width:100%;display:flex;align-items:center;justify-content:center}
+.stat b{display:block;font-size:28px;font-weight:500;line-height:1.1}
+.stat span{font-size:11px;color:var(--mut)}
+#tabs{position:absolute;left:16px;right:16px;bottom:20px;z-index:30;height:64px;border-radius:999px;background:var(--glass);backdrop-filter:blur(22px) saturate(180%);-webkit-backdrop-filter:blur(22px) saturate(180%);border:1px solid var(--line2);box-shadow:var(--shadow);display:grid;grid-template-columns:repeat(5,1fr);transition:all .25s ease}
+#tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10px;color:var(--mut)}
+#tabs a i{width:44px;height:28px;border-radius:999px;display:flex;align-items:center;justify-content:center}
+#tabs a.on{color:var(--acc)} #tabs a.on i{background:var(--acc-bg)}
+#tabs.small{left:76px;right:76px;bottom:16px;height:44px} #tabs.small a{font-size:0}
+#toast{position:absolute;left:24px;right:24px;top:96px;z-index:60;padding:12px 16px;border-radius:16px;background:var(--fg);color:var(--bg);font-size:13px;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.on{opacity:1}
+/* Brief */
+.it{position:relative;height:100%;flex:none;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden}
+.it .body{position:absolute;left:20px;right:86px;top:96px;bottom:178px;display:flex;flex-direction:column;justify-content:center;gap:13px}
+.it h2{margin:0;font-size:48px;line-height:1;font-weight:600;letter-spacing:-.02em}
+.it .hl{margin:0;font-size:25px;line-height:1.2;font-weight:500;letter-spacing:-.01em}
+.kv{display:flex;align-items:center;gap:10px;min-height:40px;border-bottom:1px solid var(--line);font-size:13px}
+.kv span:first-child{flex:1;color:var(--mut)}
+.it .body{overflow:hidden}
+@media (max-height:760px){.it h2{font-size:34px}.it .hl{font-size:20px}.it .body{gap:9px}.kv{min-height:32px;font-size:12px}.ball{width:54px;height:54px}.balls{height:70px}.rail{gap:4px}.rail .plus{width:48px;height:48px}.rail .rb{width:38px;height:38px}.vid .bub{top:126px}.vid .cap{bottom:204px;gap:7px}.vid .pb{width:52px!important;height:52px!important;margin-left:-26px!important;top:33%!important}.vid .bub div:last-child{display:none}}
+.rail{position:absolute;right:12px;bottom:178px;width:64px;display:flex;flex-direction:column;align-items:center;gap:7px;z-index:3}
+.rail .plus{width:56px;height:56px;border-radius:999px;background:var(--cta);color:var(--cta-ink);display:flex;align-items:center;justify-content:center}
+.rail .plus.on{background:var(--acc-bg);color:var(--acc);border:2px solid var(--acc)}
+.rail small{font-size:10px;color:var(--mut);text-align:center;line-height:1.25}
+.ans{position:absolute;left:12px;right:12px;bottom:72px;z-index:7;display:flex;flex-direction:column;align-items:center;gap:6px}
+.ans .hint{font-size:9px;letter-spacing:.1em;color:var(--mut);text-transform:uppercase;text-align:center}
+.balls{width:100%;height:82px;border-radius:999px;background:var(--glass);border:1px solid var(--line2);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);display:flex;align-items:center;justify-content:space-around;padding:0 8px}
+.ball{width:62px;height:62px;border-radius:999px;transition:transform .15s,opacity .2s,box-shadow .15s}
+.ball:active{transform:scale(1.12)}
+.ball.b1{background:var(--no)}.ball.b2{background:var(--maybe)}.ball.b3{background:var(--yes)}
+.balls.done .ball{opacity:.35}.balls.done .ball.sel{opacity:1;box-shadow:0 0 0 4px var(--fg);transform:scale(1.04)}
+.vid{position:absolute;inset:0;background:linear-gradient(165deg,#24463A 0%,#12201F 45%,#07090A 100%);color:#fff}
+.vid .sil{position:absolute;left:50%;border-radius:999px;background:rgba(255,255,255,.06)}
+.vid .scrim{position:absolute;left:0;right:0;bottom:0;height:58%;background:linear-gradient(transparent,rgba(0,0,0,.8))}
+.vid .cap{position:absolute;left:20px;right:86px;bottom:224px;display:flex;flex-direction:column;gap:10px;text-align:left;color:#fff}
+.vid .chipd{height:24px;padding:0 9px;border-radius:999px;background:rgba(0,0,0,.45);font-size:10px;letter-spacing:.08em;display:inline-flex;align-items:center}
+.vid .bub{position:absolute;left:20px;right:86px;top:134px;padding:12px 14px;border-radius:18px 18px 18px 4px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.vid .prog{position:absolute;left:20px;right:20px;bottom:168px;height:3px;border-radius:3px;background:rgba(255,255,255,.22)}
+.vid .prog i{display:block;height:3px;width:6%;border-radius:3px;background:var(--yes)}
+.vid.playing .prog i{animation:pr 9s linear forwards}
+@keyframes pr{to{width:100%}}
+.it.v .rail small,.it.v .ans .hint{color:rgba(255,255,255,.85)}
+.it.v .rail .plus{background:var(--yes);color:#07090A}.it.v .rail .plus.on{background:rgba(18,214,126,.2);color:var(--yes);border:2px solid var(--yes)}
+.it.v .rail .rb{background:rgba(0,0,0,.3);border-color:rgba(255,255,255,.3);color:#fff}
+.it.v .balls{background:rgba(0,0,0,.35);border-color:rgba(255,255,255,.25)}
+.it.v .balls.done .ball.sel{box-shadow:0 0 0 4px #fff}
+.lev{width:100%;border-radius:48px;background:var(--glass);border:1px solid var(--line2);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);display:flex;align-items:flex-end;gap:6px;padding:8px 9px}
+.end{width:66px;height:66px;flex:none;border-radius:999px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border:1px solid var(--line2);background:var(--chip);color:var(--fg);cursor:pointer;transition:width .15s,box-shadow .15s}
+.end b{font-family:'IBM Plex Mono',monospace;font-size:16px;font-weight:600;line-height:1.1}
+.end small{font-size:8px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);max-width:58px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.end.r{background:var(--acc-bg);border-color:var(--acc)}
+.end.sel{box-shadow:0 0 0 3px var(--fg)}
+.end.edit{width:112px;border-radius:34px;background:var(--cta);color:var(--cta-ink);border-color:transparent;box-shadow:0 0 0 3px var(--maybe)}
+.end.edit small{color:inherit;opacity:.8;max-width:100px}
+.end.edit label{display:flex;align-items:baseline;font-family:'IBM Plex Mono',monospace;font-size:18px;font-weight:600}
+.end input{width:52px;background:none;border:0;border-bottom:2px solid currentColor;color:inherit;font:inherit;text-align:right;outline:none;padding:0;-moz-appearance:textfield}
+.end input::-webkit-outer-spin-button,.end input::-webkit-inner-spin-button{-webkit-appearance:none}
+.trk{position:relative;flex:1;height:96px;touch-action:none;cursor:grab}
+.arc{position:absolute;left:17px;top:0;width:calc(100% - 34px);height:96px;overflow:visible;color:var(--line2)}
+.arc text{font:500 9px 'IBM Plex Mono',monospace;fill:var(--mut);letter-spacing:.08em}
+.knob{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:999px;background:var(--k,var(--maybe));box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.knob.idle{background:var(--bg);border:3px solid var(--k,var(--maybe))}
+.it.v .lev{background:rgba(0,0,0,.4);border-color:rgba(255,255,255,.25)}
+.it.v .end{color:#fff;background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.35)}
+.it.v .end small{color:rgba(255,255,255,.8)}
+.it.v .end.r{background:rgba(18,214,126,.25);border-color:var(--yes)}
+.it.v .end.sel{box-shadow:0 0 0 3px #fff}
+.it.v .end.edit{background:#fff;color:#07090A}.it.v .end.edit small{color:#07090A}
+.it.v .arc{color:rgba(255,255,255,.35)}.it.v .arc text{fill:rgba(255,255,255,.8)}
+.it.v .knob.idle{background:rgba(0,0,0,.5)}
+@media (max-height:760px){.end{width:56px;height:56px}}
+.end.ok{background:var(--cta);color:var(--cta-ink);border-color:transparent;box-shadow:0 0 0 3px var(--maybe)}
+.it.v .end.ok{background:var(--yes);color:#07090A}
+.owndim{position:absolute;inset:0;z-index:5;background:rgba(0,0,0,.5)}
+.ownbox{position:absolute;left:28px;right:28px;top:28%;z-index:6;padding:22px 18px;border-radius:26px;background:var(--card);border:1px solid var(--line2);box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;color:var(--fg)}
+.ownbox label{display:flex;align-items:baseline;gap:4px;font-family:'IBM Plex Mono',monospace;font-size:56px;font-weight:500;line-height:1.1}
+.ownbox input{width:150px;background:none;border:0;border-bottom:3px solid var(--acc);color:inherit;font:inherit;text-align:right;outline:none;padding:0;-moz-appearance:textfield}
+.ownbox input::-webkit-outer-spin-button,.ownbox input::-webkit-inner-spin-button{-webkit-appearance:none}
+.ans.dial{left:5px;right:5px;bottom:7px;gap:4px}
+.lev,.it.v .lev{position:relative;display:block;width:100%;height:132px;padding:0;border:0;border-radius:0;background:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+.lev .end{position:absolute;bottom:0;width:62px;height:62px;background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.lev .end.l{left:0}.lev .end.r{right:0;background:var(--acc-bg)}
+.lev .end.ok{background:var(--cta)}
+.it.v .lev .end{background:rgba(0,0,0,.4)}.it.v .lev .end.r{background:rgba(18,214,126,.28)}.it.v .lev .end.ok{background:var(--yes)}
+.lev .trk{position:absolute;left:14px;right:14px;top:0;height:76px}
+.lev .arc{height:76px}
+.whl{position:relative;width:96px;height:132px;margin:0 -16px;flex:none;touch-action:none;cursor:grab;perspective:320px;overflow:hidden;user-select:none;-webkit-user-select:none;border-radius:16px}
+.whl span{position:absolute;left:0;right:0;top:50%;height:16px;margin-top:-8px;line-height:16px;text-align:center;font-size:11px;letter-spacing:.03em;text-transform:uppercase;white-space:nowrap;color:var(--fg);pointer-events:none}
+.it.v .whl span{color:#fff}
+.bignum{pointer-events:none;left:50%;right:auto;top:40%;width:236px;height:236px;margin:-118px 0 0 -118px;padding:0;border-radius:999px;justify-content:center;gap:4px;background:var(--glass);backdrop-filter:blur(26px) saturate(180%);-webkit-backdrop-filter:blur(26px) saturate(180%);border:1px solid var(--line2);box-shadow:var(--shadow),inset 0 0 0 5px var(--k,transparent)}
+.bignum b{font-family:'IBM Plex Mono',monospace;font-size:84px;line-height:1;font-weight:500;letter-spacing:-.03em;color:var(--k)}
+.bignum b.long{font-size:64px}
+.it.v .bignum{background:rgba(10,14,15,.45);color:#fff;border-color:rgba(255,255,255,.28)}
+.it.v .bignum .lab,.it.v .bignum .mut{color:rgba(255,255,255,.8)}
+#sheet{position:absolute;inset:0;z-index:50;display:none}
+#sheet.on{display:block}
+#sheet .dim{position:absolute;inset:0;background:rgba(0,0,0,.45)}
+#sheet .pan{position:absolute;left:0;right:0;bottom:0;max-height:78%;overflow:auto;padding:10px 20px 28px;border-radius:26px 26px 0 0;background:var(--card);border-top:1px solid var(--line2);display:flex;flex-direction:column;gap:12px}
+/* splash */
+#splash{position:absolute;inset:0;z-index:100;background:var(--bg);display:flex;align-items:center;justify-content:center;transition:opacity .35s}
+#splash.off{opacity:0;pointer-events:none}
+.stage{position:relative;width:330px;height:150px}
+.sx{position:absolute;top:0;width:16px;height:150px;animation:sx 1.9s linear both}
+.sy{position:absolute;left:0;width:16px;height:16px;border-radius:999px;transform-origin:50% 100%;animation:sy 1.9s both,sc 1.9s linear both,sq 1.9s linear both}
+.st{position:absolute;left:304px;width:16px;height:16px;border-radius:999px;animation:stt 1.9s linear both}
+.sw{position:absolute;left:0;top:70px;color:var(--fg);animation:sww 1.9s ease-out both}
+@keyframes sx{0%,22%{left:264px}55%{left:284px}82%,100%{left:304px}}
+@keyframes sy{0%{top:-24px;animation-timing-function:cubic-bezier(.55,.085,.68,.53)}22%{top:121px;animation-timing-function:cubic-bezier(.25,.46,.45,.94)}38.5%{top:41px;animation-timing-function:cubic-bezier(.55,.085,.68,.53)}55%{top:121px;animation-timing-function:cubic-bezier(.25,.46,.45,.94)}68.5%{top:73px;animation-timing-function:cubic-bezier(.55,.085,.68,.53)}82%{top:121px;animation-timing-function:cubic-bezier(.25,.46,.45,.94)}88%,100%{top:113.3px}}
+@keyframes sc{0%,54%{background:#EC5B4E}56%,81%{background:#E8B021}83%,100%{background:#3DCA8B}}
+@keyframes sq{0%,20%{transform:scale(1)}22%{transform:scale(1.3,.7)}27%,53%{transform:scale(1)}55%{transform:scale(1.22,.78)}60%,80%{transform:scale(1)}82%{transform:scale(1.15,.85)}87%,100%{transform:scale(1)}}
+@keyframes stt{0%,86%{opacity:0}96%,100%{opacity:1}}
+@keyframes sww{0%,82%{opacity:0;transform:translateX(-10px)}100%{opacity:1;transform:none}}
+</style>
+
+<div class="phone" id="app">
+  <div id="splash" aria-label="Ranked Stocks">
+    <div class="stage">
+      <span class="sw"><svg aria-hidden="true" width="320" height="67.1" viewBox="0 0 1049 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+
+
+
+
+
+
+<path d="M41.7 180.7V181H7.8V180.7C12.45 170.8 13.95 165.1 13.95 151.75V100.45C13.95 86.95 12.45 81.4 7.8 71.5V71.2H50.25C79.65 71.2 90.45 82 90.45 98.35C90.45 110.8 84.45 121.6 70.2 127.15L86.4 159.25C92.55 171.25 95.7 175.75 103.95 180.1V181H73.05L48.15 130.9H35.55V151.75C35.55 165.1 36.9 170.8 41.7 180.7ZM45.45 77.35C43.5 77.35 40.05 77.35 35.55 77.5V124.75H45.75C63.45 124.75 67.95 111.55 67.95 98.95C67.95 86.2 63 77.35 45.45 77.35ZM124.662 183.25C114.012 183.25 106.362 177.25 106.362 166.9C106.362 148.75 129.762 140.5 148.062 136.75V131.2C148.062 119.8 144.012 115.15 132.912 115.15C125.862 115.15 118.212 116.95 111.312 120.7L109.362 118.6C116.562 109.45 128.862 101.95 143.712 101.95C161.412 101.95 168.012 112.3 168.012 125.65V162.7C168.012 167.5 169.662 170.5 174.462 170.5C177.462 170.5 180.012 169.45 182.412 166.9L184.512 168.7C181.962 174.25 176.262 182.95 164.262 182.95C154.812 182.95 149.862 177.55 148.662 170.8C143.712 177.4 135.012 183.25 124.662 183.25ZM124.362 161.05C124.362 167.05 128.712 170.95 135.762 170.95C141.012 170.95 145.512 168.7 148.062 166.3V142.3C134.862 145.6 124.362 151.9 124.362 161.05ZM187.918 181V180.7C190.918 172.15 192.118 164.8 192.118 150.55V133.9C192.118 122.35 189.118 115.9 183.868 110.2V109.9L211.168 101.2V116.8L211.918 116.95C217.618 109 226.018 101.95 238.468 101.95C253.018 101.95 261.568 110.8 261.568 124.6V150.55C261.568 164.8 262.318 172.15 265.618 180.7V181H237.718V180.7C240.718 172.15 241.768 164.2 241.768 150.7V128.2C241.768 120.7 238.018 114.7 228.568 114.7C221.968 114.7 215.968 117.85 211.918 123.55V150.55C211.918 164.5 212.818 172.15 215.818 180.7V181H187.918ZM275.986 181V180.7C278.386 175.15 280.036 169.45 280.036 156.85V92.65C280.036 81.25 277.036 74.65 271.936 69.25V68.8L299.836 60.1V156.7C299.836 169.3 301.786 175.15 304.636 180.7V181H275.986ZM353.836 181H326.836L301.336 141.1L319.186 122.65C325.036 116.5 326.086 109.3 323.086 104.65V104.35H349.336V104.65C340.186 109.3 333.136 115.9 326.686 122.65L318.136 131.65L339.436 164.65C344.236 172.3 348.136 177.25 353.836 180.7V181ZM397.024 167.5C405.124 167.5 411.724 164.95 416.974 159.7L419.074 161.35C414.274 173.8 403.324 183.25 386.374 183.25C364.474 183.25 350.224 167.35 350.224 144.1C350.224 118.75 367.474 101.95 387.574 101.95C408.274 101.95 420.274 119.65 418.924 137.2H370.324C370.924 158.2 381.874 167.5 397.024 167.5ZM387.424 107.95C378.274 107.95 371.674 117.85 370.474 131.2L399.274 130.6V126.85C399.274 113.8 395.074 107.95 387.424 107.95ZM468.022 101.95C473.872 101.95 478.972 102.85 483.172 104.35V92.95C483.172 81.4 480.322 74.65 475.072 69.25V68.95L503.122 60.1V146.5C503.122 166.9 505.672 171.25 511.372 176.65V176.95L483.772 182.95V167.2H483.472C478.972 175.6 469.522 183.25 456.472 183.25C436.972 183.25 425.722 167.8 425.722 146.2C425.722 122.5 440.422 101.95 468.022 101.95ZM446.872 140.05C446.872 159.4 453.622 170.65 466.372 170.65C473.572 170.65 479.422 167.05 483.172 161.8V124C480.922 112.3 474.172 107.95 466.822 107.95C454.072 107.95 446.872 121.3 446.872 140.05Z" fill="currentColor"/>
+<path d="M612.9 73.15L615.9 98.05L613.35 98.8C604.35 80.35 594.6 74.95 583.8 74.95C572.25 74.95 566.25 80.8 566.25 90.1C566.25 103.9 579.15 109.6 592.8 116.2C607.65 123.25 623.1 131.2 623.1 151.6C623.1 173.95 605.1 183.25 584.1 183.25C573.9 183.25 563.1 181.15 553.5 177.7L550.5 149.2L553.05 148.15C563.1 168.55 574.2 177.4 588.75 177.4C603.3 177.4 609.75 168.55 609.75 158.05C609.75 143.35 597.6 137.35 584.7 130.9C570 123.55 554.25 116.35 554.25 97.3C554.25 77.05 570.45 68.95 588.75 68.95C597.45 68.95 606.15 70.75 612.9 73.15ZM675.343 173.2C671.143 179.2 664.243 183.25 655.543 183.25C646.093 183.25 637.693 179.05 637.693 164.35V111.1H628.993V108.4L651.193 88.3H652.843V105.1H673.843V111.1H652.843V164.05C652.843 170.65 656.293 174.1 663.193 174.1C668.893 174.1 672.343 172.3 673.693 171.1L675.343 173.2ZM719.803 183.25C697.153 183.25 678.703 164.65 679.003 143.05C679.003 121.6 697.603 102.7 719.803 102.7C742.153 102.7 760.753 121.6 760.753 143.05C760.753 164.65 742.303 183.25 719.803 183.25ZM719.803 177.4C735.553 177.4 744.403 161.35 744.403 143.05C744.403 124.75 735.403 108.7 719.803 108.7C704.203 108.7 695.203 124.75 695.203 143.05C695.203 161.35 704.053 177.4 719.803 177.4ZM831.274 161.5L833.674 163.45C828.724 174.1 817.924 183.25 801.874 183.25C781.324 183.25 767.374 167.95 767.374 144.4C767.374 119.95 786.724 102.7 807.874 102.7C818.674 102.7 825.274 105.25 829.174 107.05L831.424 125.95L829.324 126.55C824.674 118.6 815.824 108.7 805.174 108.7C791.674 108.7 782.524 120.1 782.524 138.7C782.524 158.95 793.324 170.65 809.974 170.65C818.074 170.65 825.724 167.95 831.274 161.5ZM841.174 181V180.7C843.724 175.9 844.924 170.35 844.924 158.8V87.4C844.924 77.8 841.474 72.4 837.724 68.65V68.2L859.624 60.1V158.65C859.624 170.2 861.124 176.05 863.674 180.7V181H841.174ZM910.474 181H889.474L861.424 141.55L878.524 121.45C883.324 115.6 885.274 109.45 882.574 105.4V105.1H904.624V105.4C896.674 109.6 890.224 115.6 883.774 123.25L873.874 134.95L896.224 166.3C901.174 173.35 904.924 177.7 910.474 180.7V181ZM960.225 105.85L962.025 124.45L959.625 125.05C952.725 112.3 944.175 108.7 936.525 108.7C928.275 108.7 923.775 112.6 923.775 118.6C923.775 127.6 933.825 130.6 944.475 134.95C955.425 139.45 966.525 145 966.525 160C966.525 175.9 953.625 183.25 936.675 183.25C927.975 183.25 919.875 181.3 913.275 179.05L911.625 157.6L914.025 157C921.075 171.25 928.875 177.4 939.075 177.4C949.575 177.4 953.475 171.7 953.475 165.25C953.475 156.7 946.125 153.1 937.575 149.5C926.475 144.7 912.975 140.2 912.975 124.15C912.975 108.1 926.925 102.7 940.875 102.7C948.375 102.7 956.025 104.2 960.225 105.85Z" fill="currentColor"/>
+</svg></span>
+      <span class="st" style="top:121px;background:rgba(61,202,139,.21)"></span>
+      <span class="st" style="top:119px;background:rgba(61,202,139,.5)"></span>
+      <span class="st" style="top:116.2px;background:rgba(61,202,139,.5)"></span>
+      <span class="sx"><span class="sy"></span></span>
+    </div>
+  </div>
+  <header id="hdr"></header>
+  <main id="view"></main>
+  <div id="sheet"></div>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <nav id="tabs" aria-label="Main"></nav>
+</div>
+
+<script>
+(function(){
+'use strict';
+var $=function(s){return document.querySelector(s)};
+var I={home:'<path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/>',rank:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',brief:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6"/>',book:'<path d="M6 3h12v18l-6-4-6 4z"/>',me:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',back:'<path d="M15 6l-6 6 6 6"/>',plus:'<path d="M12 5v14M5 12h14"/>',check:'<path d="M5 12l5 5 9-10"/>',up:'<path d="M6 14l6-6 6 6"/>',down:'<path d="M6 10l6 6 6-6"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',play:'<path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/>',right:'<path d="M9 6l6 6-6 6"/>',send:'<path d="M12 19V5M5 12l7-7 7 7"/>',ok:'<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>'};
+function ic(n,s){return '<svg aria-hidden="true" width="'+(s||20)+'" height="'+(s||20)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+I[n]+'</svg>'}
+function band(v){return v>=80?'var(--elite)':v>=60?'var(--strong)':v>=40?'var(--neutral)':'var(--weak)'}
+function bandName(v){return v>=80?'Elite':v>=60?'Strong':v>=40?'Neutral':'Weak'}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+
+/* ---------- sample data ---------- */
+var STOCKS={
+ MU:{name:'Micron Technology',sec:'Semiconductors',rs:96,d:5,f:[58,90,84,88,96]},
+ AVGO:{name:'Broadcom',sec:'Semiconductors',rs:84,d:1,f:[41,90,93,80,78]},
+ GOOGL:{name:'Alphabet',sec:'Internet',rs:81,d:0,f:[66,82,90,71,76]},
+ MSFT:{name:'Microsoft',sec:'Software',rs:77,d:-1,f:[44,80,94,72,70]},
+ AAPL:{name:'Apple',sec:'Hardware',rs:72,d:-1,f:[38,62,95,70,66]},
+ NVDA:{name:'NVIDIA',sec:'Semiconductors',rs:71,d:3,f:[48,88,91,74,62]},
+ ADBE:{name:'Adobe',sec:'Software',rs:68,d:-2,f:[62,70,88,52,60]},
+ AMD:{name:'Advanced Micro Devices',sec:'Semiconductors',rs:66,d:4,f:[40,78,64,70,68]},
+ INTC:{name:'Intel',sec:'Semiconductors',rs:44,d:-3,f:[70,30,36,42,48]},
+ TSLA:{name:'Tesla',sec:'Autos',rs:38,d:-3,f:[22,52,48,30,36]}
+};
+var FN=['Valuation','Growth','Profitability','Sentiment','Outlook'];
+var MINE=['MU','NVDA','GOOGL','AAPL','ADBE','TSLA'];
+var ST=['Not tracked','Watching','Researching','Ready to act','Acted'];
+var BR=[
+ {id:'v1',key:'g',short:'revenue growth',unit:'%',val:12,who:'dana_k',med:11,type:'video',t:'MU',kind:'Video reply · disputes the 5.0% thesis',side:'for',head:'5% is too low: the memory cycle has room to run.',author:'dana_k',ini:'DK',holds:'Says they hold MU',len:'1:42',reply:'MU revenue grows 5.0% a year, the same as last year.',stance:'Bull case',m:[22,10,68],n:212,kept:58,sum:'Three points in 1:42: contract pricing, inventory days, and what would prove the thesis wrong.'},
+ {id:'a1',key:'g',short:'revenue growth',unit:'%',val:14,who:'m_rivers',med:11,type:'set',t:'MU',kind:'Article · argues 3 DCF assumptions',side:'for',head:'Memory pricing lifts what MU is worth.',author:'m_rivers',ini:'MR',holds:'Says they hold no MU',m:[24,10,66],n:118,kept:29,rows:[['Revenue growth, 10 years','14% a year'],['Operating margin, year 10','31%'],['Terminal growth','3.0%'],['Your DCF value','$188 → $219']],why:'Taking this number takes all three into your MU valuation',src:'Contributor opinion, not Ranked Stocks'},
+ {id:'c1',key:'g',short:'revenue growth',unit:'%',val:5,who:'The test',med:8,type:'test',t:'MU',kind:'Thesis test · the consensus side',side:'for',head:'Revenue grows 5.0% a year, the same as last year.',m:[42,8,50],n:164,kept:37,rows:[['Analysts expect','8% next year'],['Video replies','2 agree · 1 disputes'],['Resolves','with fiscal 2026 results']],why:'Check it against 10 years of revenue',check:true,src:'A test statement from Ranked Stocks, not a forecast'},
+ {id:'o1',key:'g',short:'revenue growth',unit:'%',val:2,who:'The test',med:8,type:'test',t:'MU',kind:'Thesis test · the opposite side',side:'against',head:'Revenue growth slows to 2% a year as memory prices peak.',m:[38,45,17],n:151,kept:12,rows:[['Analysts expect','8% next year'],['Video replies','1 agrees · 3 dispute'],['Resolves','with fiscal 2026 results']],why:'The other half of the pair above',src:'A test statement from Ranked Stocks, not a forecast'},
+ {id:'e1',type:'ev',t:'MU',kind:'New evidence · RS band change',head:'Moved from Strong to Elite today.',nums:[78,96],rows:[['Outlook','▲ 14'],['Growth','▲ 6'],['Valuation','▼ 1']],why:'New evidence for the theses you answered on MU',src:'Scores as of Dec 15'},
+ {id:'a2',key:'tm',short:'2027 margin',unit:'%',val:6,who:'m_rivers',med:8,type:'art',t:'TSLA',kind:'Contributor research · bear case',side:'against',head:'Operating margin falls to 6% by 2027 as price cuts replace volume.',author:'m_rivers',ini:'MR',holds:'Says they hold no TSLA',m:[34,12,54],n:148,kept:23,rows:[['RS Score','38 · Weak'],['Article','6 min read'],['Published','Dec 14']],why:'Shown because TSLA is in your stack',src:'Contributor opinion, not Ranked Stocks'},
+ {id:'e2',type:'ev',t:'ADBE',kind:'New evidence · news',head:'Adobe sets the date for fiscal fourth-quarter results.',rows:[['RS Score','68 · Strong'],['Report date','Thu, after close']],why:'A date for the theses that resolve on ADBE results',src:'Company release · 3h ago'}
+];
+var ratable=function(x){return x.val!=null};function byId(id){return BR.filter(function(q){return q.id===id})[0]}
+var S={model:{g:9,m:27,t:2.5,tm:9},from:{},edit:null,editVal:'',ans:{},kept:{},stage:{MU:2,NVDA:3,GOOGL:1,AAPL:2,ADBE:1,TSLA:1},follow:{},seg:{rank:0,res:0,plan:0,chart:0},playing:{},form:{side:0,hold:null,head:'Bull case: the memory cycle has room to run.',file:''}};
+
+/* ---------- helpers ---------- */
+function baseOf(x){var a=S.ans[x.id];return a?a.base:S.model[x.key]}
+function versus(x){var a=S.ans[x.id];if(!a)return '';return Math.abs(a.v-x.med)>=2?'contrarian':'in line'}
+function muConv(){var f=0,ag=0;BR.forEach(function(x){var a=S.ans[x.id];if(x.t==='MU'&&a){if(a.v>9)f++;else if(a.v<9)ag++}});var A=BR.filter(function(x){return x.t==='MU'&&S.ans[x.id]});return {f:f,a:ag,n:A.length,avg:A.length?Math.round(A.reduce(function(t,x){return t+S.ans[x.id].conv},0)/A.length):0}}
+function est(){var M=S.model;return Math.round(188+(M.g-9)*4.6+(M.m-27)*2+(M.t-2.5)*10)}
+function impl(){return (9.5+(est()/188-1)*10).toFixed(1)+'%'}
+function kcol(f){var R=[236,91,78],Y=[232,176,33],G=[18,214,126],a=f<.5?R:Y,b=f<.5?Y:G,t=f<.5?f*2:(f-.5)*2;return 'rgb('+a.map(function(c,i){return Math.round(c+(b[i]-c)*t)}).join(',')+')'}
+function wtf(d){var a=Math.abs(d);return 'transform:translateY('+(d*26)+'px) rotateX('+(-d*32)+'deg) scale('+Math.max(.5,1-a*.15)+');opacity:'+Math.max(0,1-a*.3)+';filter:blur('+(a*.7)+'px);font-weight:'+(a<.5?700:400)}
+function wheel(t){var c=S.stage[t]||0;return '<div class="whl m" data-whl data-t="'+t+'" role="slider" tabindex="0" aria-label="Research status" aria-valuemin="0" aria-valuemax="4" aria-valuenow="'+c+'" aria-valuetext="'+ST[c]+'">'+ST.map(function(n,i){return '<span style="'+wtf(c-i)+'">'+n+'</span>'}).join('')+'</div>'}
+function num(v){return String(Math.round(v*10)/10)}
+function toast(t){var el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(function(){el.classList.remove('on')},2200)}
+function ring(v,sz){var r=sz/2-6,c=2*Math.PI*r;return '<svg aria-hidden="true" width="'+sz+'" height="'+sz+'" viewBox="0 0 '+sz+' '+sz+'"><circle cx="'+sz/2+'" cy="'+sz/2+'" r="'+r+'" fill="none" stroke="var(--line2)" stroke-width="6"/><circle cx="'+sz/2+'" cy="'+sz/2+'" r="'+r+'" fill="none" stroke="'+band(v)+'" stroke-width="6" stroke-linecap="round" stroke-dasharray="'+(c*v/100)+' '+c+'" transform="rotate(-90 '+sz/2+' '+sz/2+')"/></svg>'}
+function seg(key,opts){return '<div class="seg" style="grid-template-columns:repeat('+opts.length+',1fr)">'+opts.map(function(o,i){return '<button data-act="seg" data-k="'+key+'" data-i="'+i+'" class="'+(S.seg[key]===i?'on':'')+'" aria-pressed="'+(S.seg[key]===i)+'">'+o+'</button>'}).join('')+'</div>'}
+function stockRow(t,extra){var s=STOCKS[t];return '<a class="row" href="#stock-'+t.toLowerCase()+'"><b class="m" style="width:56px">'+t+'</b><span class="mut" style="flex:1;font-size:13px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+(extra||s.name)+'</span><span class="m" style="width:38px;text-align:right;font-size:12px;color:'+(s.d>0?'var(--elite)':s.d<0?'var(--weak)':'var(--mut)')+'">'+(s.d>0?'▲ '+s.d:s.d<0?'▼ '+(-s.d):'–')+'</span><b class="m" style="width:30px;text-align:right;font-size:17px;color:'+band(s.rs)+'">'+s.rs+'</b></a>'}
+function head(title,sub,opt){opt=opt||{};var h=$('#hdr');h.className=opt.clear?'clear':'';h.innerHTML=(opt.back?'<a class="rb" href="#'+opt.back+'" aria-label="Back">'+ic('back')+'</a>':'')+'<div style="flex:1;min-width:0"><h1 class="'+(opt.mono?'m':'')+'">'+title+'</h1>'+(sub?'<div class="sub m">'+sub+'</div>':'')+'</div>'+(opt.right||'')}
+function tabs(active,small){var T=[['today','Today','home'],['rankings','Rankings','rank'],['brief','Brief','brief'],['research','Research','book'],['me','Me','me']];var n=$('#tabs');n.className=small?'small':'';n.innerHTML=T.map(function(t){return '<a href="#'+t[0]+'" class="'+(active===t[0]?'on':'')+'"'+(active===t[0]?' aria-current="page"':'')+' aria-label="'+t[1]+'"><i>'+ic(t[2])+'</i>'+t[1]+'</a>'}).join('')}
+function sample(){return '<p class="mut" style="font-size:11px;line-height:1.45;margin:0;padding:0 4px">Demo with sample data. Scores, prices and names of people are illustrative.</p>'}
+
+/* ---------- screens ---------- */
+var V={};
+V.today=function(){
+  head('Today','Scores as of Dec 15 · demo');tabs('today');
+  var avg=(MINE.reduce(function(a,t){return a+STOCKS[t].rs},0)/MINE.length).toFixed(1);
+  var el=MINE.filter(function(t){return STOCKS[t].rs>=80}).length,stg=MINE.filter(function(t){var r=STOCKS[t].rs;return r>=60&&r<80}).length,wk=MINE.length-el-stg;
+  var todo=BR.filter(function(x){return ratable(x)&&!S.ans[x.id]}).length;
+  var done=BR.filter(function(x){return ratable(x)&&S.ans[x.id]}),con=done.filter(function(x){return versus(x)==='contrarian'}).length,pc=done.length?Math.round(con/done.length*100):0;
+  return '<section class="card" style="display:flex;align-items:center;gap:16px"><div style="position:relative;width:96px;height:96px;flex:none">'+ring(+avg,96)+'<span class="m" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:24px">'+avg+'</span></div><div><div class="lab m">Your research stack</div><div style="font-size:15px;font-weight:500;margin:6px 0 4px">Average RS across '+MINE.length+' stocks</div><div class="mut" style="font-size:13px">'+el+' Elite · '+stg+' Strong · '+wk+' Weak</div></div></section>'+
+  '<section class="card" style="display:flex;flex-direction:column;gap:10px"><div style="display:flex;align-items:baseline"><span class="lab m">How contrarian you are</span><b class="m" style="margin-left:auto;font-size:15px">'+(done.length?con+' of '+done.length:'–')+'</b></div><div style="position:relative;height:8px;border-radius:8px;background:var(--line2)"><div style="position:absolute;left:'+pc+'%;top:-5px;width:18px;height:18px;margin-left:-9px;border-radius:999px;background:var(--acc);border:3px solid var(--card)"></div></div><div style="display:flex" class="m"><span class="lab" style="font-size:9px">With the crowd</span><span class="lab" style="font-size:9px;margin-left:auto">Contrarian</span></div><div class="mut" style="font-size:12px">'+(done.length?'Answers where your number is far from the members median.':'Answer theses in Brief and this fills in.')+'</div></section>'+
+  '<a class="card" href="#brief" style="display:flex;align-items:center;gap:12px"><span style="width:44px;height:44px;border-radius:14px;background:var(--acc-bg);color:var(--acc);display:flex;align-items:center;justify-content:center">'+ic('brief')+'</span><span style="flex:1"><b style="font-size:15px">'+(todo?todo+' theses to answer in your brief':'You are up to date')+'</b><br><span class="mut" style="font-size:12px">Theses, contributor research, new evidence</span></span><span class="m" style="font-size:12px;color:var(--acc)">OPEN</span></a>'+
+  '<section class="card" style="padding:14px 18px 2px"><div class="lab m">Band changes</div>'+stockRow('MU','Strong to Elite')+stockRow('TSLA','Neutral to Weak')+'</section>'+
+  '<section class="card" style="padding:14px 18px 2px"><div class="lab m">Earnings this week</div>'+stockRow('ADBE','Thu · after close')+stockRow('NVDA','Fri · before open')+'</section>'+sample();
+};
+V.rankings=function(){
+  head('Rankings','A ranking, not advice · sample data');tabs('rankings');
+  var top=seg('rank',['Stocks','Contributors']);
+  if(S.seg.rank===1){
+    var P=[['DK','dana_k','14 theses · 2,310 answers',78],['QO','q_ortega','9 theses · 1,480 answers',75],['MR','m_rivers','22 theses · 3,902 answers · often contrarian',71],['LE','lee_e','6 theses · 640 answers',69],['ST','s_tran','11 theses · 1,125 answers',64]];
+    return top+'<section class="card" style="padding:14px 16px 2px"><div style="display:flex"><span class="lab m">Contributor</span><span class="lab m" style="margin-left:auto">Members who agree</span></div>'+P.map(function(p,i){return '<div class="row" style="min-height:66px"><span class="m mut" style="width:14px;font-size:12px">'+(i+1)+'</span><span class="m" style="width:40px;height:40px;flex:none;border-radius:999px;background:var(--acc-bg);color:var(--acc);font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center">'+p[0]+'</span><span style="flex:1;min-width:0"><b style="font-size:14px">'+p[1]+'</b><br><span class="mut" style="font-size:11px">'+p[2]+'</span></span><button class="pill'+(S.follow[p[1]]?' on':'')+'" data-act="follow" data-who="'+p[1]+'">'+(S.follow[p[1]]?'Following':'Follow')+'</button><b class="m" style="font-size:18px;width:44px;text-align:right">'+p[3]+'%</b></div>'}).join('')+'</section><p class="mut" style="font-size:12px;line-height:1.45;margin:0;padding:0 4px">Share of members who agree with each contributor\'s theses. Agreement is not the same as being right. Contrarian theses are labelled, not marked down.</p>';
+  }
+  var all=Object.keys(STOCKS),v=S.seg.rv||0;
+  var list=v===0?all.slice().sort(function(a,b){return STOCKS[b].rs-STOCKS[a].rs}):v===1?all.slice().sort(function(a,b){return Math.abs(STOCKS[b].d)-Math.abs(STOCKS[a].d)}).slice(0,6):['MU','AMD'];
+  return top+'<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="pill on" data-act="filter">US</button><button class="pill on" data-act="filter">Large cap</button><button class="pill" data-act="filter">Semiconductors</button><button class="pill" data-act="filter">Open to all</button></div>'+
+  '<div class="seg" style="grid-template-columns:repeat(3,1fr)">'+['Top ranked','Biggest movers','New entries'].map(function(o,i){return '<button data-act="rv" data-i="'+i+'" class="'+(v===i?'on':'')+'">'+o+'</button>'}).join('')+'</div>'+
+  '<section class="card" style="padding:14px 16px 2px"><div style="display:flex"><span class="lab m">'+['Top ranked · your filters','Biggest moves · 7 days','New into the top 5 this week'][v]+'</span><span class="lab m" style="margin-left:auto">7 days · RS</span></div>'+list.map(function(t){return stockRow(t)}).join('')+'</section>'+sample();
+};
+function item(x,i){
+  var s=STOCKS[x.t],a=S.ans[x.id],st=S.stage[x.t]||0,kept=!!S.kept[x.id],isV=x.type==='video';
+  var members=ratable(x)?(a?'Members median '+x.med+x.unit+' · you are '+versus(x):'Members · answer to see'):'';
+  var chips='<div style="display:flex;gap:8px;flex-wrap:wrap"><span class="pill m on">RS '+s.rs+'</span>'+(members?'<span class="pill m" style="'+(isV?'color:#fff;border-color:rgba(255,255,255,.35)':'color:var(--fg)')+'">'+members+'</span>':'')+'</div>';
+  var auth=x.author?'<div style="display:flex;align-items:center;gap:10px"><span class="m" style="width:36px;height:36px;flex:none;border-radius:999px;background:'+(isV?'rgba(255,255,255,.18)':'var(--acc-bg)')+';color:'+(isV?'#fff':'var(--acc)')+';font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center">'+x.ini+'</span><span style="flex:1;min-width:0"><b style="font-size:13px;display:flex;align-items:center;gap:6px">'+x.author+'<span style="color:var(--yes);display:flex" title="Approved contributor">'+ic('ok',14)+'</span></b><span style="font-size:11px;opacity:.8">'+x.holds+'</span></span><button class="pill'+(S.follow[x.author]?' on':'')+'" style="'+(isV&&!S.follow[x.author]?'color:#fff;border-color:rgba(255,255,255,.5)':'')+'" data-act="follow" data-who="'+x.author+'">'+(S.follow[x.author]?'Following':'Follow')+'</button></div>':'';
+  var body;
+  if(isV){
+    body='<div class="vid'+(S.playing[x.id]?' playing':'')+'"><span class="sil" style="top:42%;width:300px;height:520px;margin-left:-150px;border-radius:150px 150px 0 0"></span><span class="sil" style="top:24%;width:124px;height:124px;margin-left:-62px"></span>'+
+    '<div style="position:absolute;left:20px;top:98px;display:flex;gap:8px"><span class="chipd m">CONTRIBUTOR OPINION</span><span class="chipd m">'+x.len+'</span><span class="chipd m">SAMPLE VIDEO</span></div>'+
+    '<div class="bub"><div class="m" style="font-size:9px;letter-spacing:.12em;color:var(--yes)">THIS VIDEO DISPUTES</div><div style="font-size:14px;font-weight:500;line-height:1.3;margin:4px 0">'+x.reply+'</div><div style="font-size:11px;opacity:.75">Thesis under test · Ranked Stocks</div></div>'+
+    '<button data-act="play" data-id="'+x.id+'" aria-label="Play or pause" class="pb" style="position:absolute;left:50%;top:40%;width:72px;height:72px;margin-left:-36px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.16);color:#fff;display:flex;align-items:center;justify-content:center">'+ic(S.playing[x.id]?'x':'play',26)+'</button>'+
+    '<div class="scrim"></div><div class="cap">'+auth+'<div style="display:flex;align-items:center;gap:8px"><b class="m" style="font-size:22px">'+x.t+'</b><span class="chipd m" style="background:none;border:1px solid rgba(255,255,255,.35)">'+x.stance.toUpperCase()+'</span></div><button data-act="sheet" data-id="'+x.id+'" style="text-align:left;font-size:17px;line-height:1.3;font-weight:500">'+x.head+' <span style="opacity:.7;font-weight:400">more</span></button>'+chips+'</div><div class="prog"><i></i></div></div>';
+  } else {
+    body='<div class="body"><span class="lab m" style="color:var(--acc)">'+x.kind+'</span><div style="display:flex;align-items:baseline;gap:10px"><h2 class="m">'+x.t+'</h2><span class="mut" style="font-size:13px">'+s.name+'</span></div><p class="hl">'+x.head+'</p>'+chips+auth+
+    (x.nums?'<div style="display:flex;align-items:flex-end;gap:14px" class="m"><span><span class="lab" style="display:block">Was</span><b style="font-size:64px;line-height:1;font-weight:500;color:'+band(x.nums[0])+'">'+x.nums[0]+'</b></span><span class="mut" style="font-size:22px;padding-bottom:8px">→</span><span><span class="lab" style="display:block">Now</span><b style="font-size:64px;line-height:1;font-weight:500;color:'+band(x.nums[1])+'">'+x.nums[1]+'</b></span></div>':'')+
+    '<div style="border-top:1px solid var(--line)">'+x.rows.map(function(r){return '<div class="kv"><span>'+r[0]+'</span><b class="m" style="font-weight:500">'+r[1]+'</b></div>'}).join('')+'</div>'+
+    (x.check?'<a href="#check-mu" class="m" style="font-size:12px;color:var(--acc)">CHECK THE NUMBERS →</a>':'<span class="mut" style="font-size:12px">'+x.why+'</span>')+
+    '<span class="m mut" style="font-size:10px;line-height:1.5">'+x.src+' · RS Score is a ranking, not advice</span></div>';
+  }
+  var rail='<div class="rail"><button class="plus'+(kept?' on':'')+'" data-act="keep" data-id="'+x.id+'" aria-label="'+(kept?'Added. Remove from':'Add to')+' research stack" aria-pressed="'+kept+'">'+ic(kept?'check':'plus',26)+'</button><small class="m">'+((x.kept||9)+(kept?1:0))+'</small>'+wheel(x.t)+(i<BR.length-1?'<button class="rb" data-act="next" data-i="'+i+'" aria-label="Next item">'+ic('down')+'</button>':'')+'</div>';
+  var ans;
+  if(ratable(x)){
+    var b=baseOf(x),ed=S.edit===x.id,own=a&&a.how==='own'?a.v:b,f=!a?0.5:a.how==='source'?0:a.how==='between'?(b===x.val?0.5:(a.v-x.val)/(b-x.val)):1;
+    var hint=ed?'Tap the check to save your number':a?'Saved · '+num(a.v)+x.unit+' · conviction '+a.conv+'% · tap to change':'Left = theirs · slide = between · right = yours';
+    ans='<div class="ans dial"><div class="hint m">'+hint+'</div><div class="lev" role="group" aria-label="Set your number for this thesis">'+
+      '<button class="end l'+(a&&a.how==='source'?' sel':'')+'" data-act="src" data-id="'+x.id+'" aria-label="Take their number, '+x.val+x.unit+'"><b>'+num(x.val)+x.unit+'</b><small>'+x.who+'</small></button>'+
+      '<div class="trk" data-trk data-id="'+x.id+'" role="slider" aria-label="A number in between" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(f*100)+'"><svg class="arc" aria-hidden="true" viewBox="0 0 100 76" preserveAspectRatio="none"><path d="M0 66 Q50 -26 100 66" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg><span class="m" style="position:absolute;left:0;right:0;bottom:12px;text-align:center;font-size:9px;letter-spacing:.08em;opacity:.75;pointer-events:none">'+(a?'CONVICTION '+a.conv+'%':'0 · CONVICTION · 100')+'</span><span class="knob'+(a&&a.how==='between'?'':' idle')+'" style="--k:'+kcol(f)+';left:calc(17px + (100% - 34px)*'+f+');top:'+(66-184*f*(1-f))+'px"></span></div>'+
+      (ed?'<button class="end r ok" data-act="own" data-id="'+x.id+'" aria-label="Confirm and save your number">'+ic('check',30)+'</button>':
+      '<button class="end r'+(a&&(a.how==='own'||a.how==='hold')?' sel':'')+'" data-act="own" data-id="'+x.id+'" aria-label="Hold your own number, '+own+x.unit+'"><b>'+num(own)+x.unit+'</b><small>'+'You'+'</small></button>')+
+      '</div></div>';
+    if(ed)ans+='<div class="owndim" data-act="cancelown"></div><div class="ownbox"><span class="lab m">Your '+x.t+' '+x.short+'</span><label><input type="number" step="0.5" inputmode="decimal" data-own value="'+esc(S.editVal)+'" aria-label="Your number">'+x.unit+'</label><span class="mut" style="font-size:12px;line-height:1.4">Change it if you want, then tap the check to save.<br>'+x.who+' says '+num(x.val)+x.unit+'.</span></div>';
+  } else ans='<div class="ans"><div class="hint m">Evidence, not a thesis · nothing to answer · swipe up</div></div>';
+  return '<article class="it'+(isV?' v':'')+'" id="it-'+x.id+'">'+body+rail+ans+'</article>';
+}
+V.brief=function(){
+  var h=$('#hdr');h.className='clear';h.innerHTML='<div style="flex:1;display:flex;gap:18px;align-items:center;font-size:17px"><b style="border-bottom:2px solid var(--acc);padding-bottom:4px">For you</b><button class="mut" data-act="soon">Following</button><button class="mut" data-act="soon">My stack</button></div>';
+  tabs('brief',true);
+  return BR.map(item).join('');
+};
+V.stock=function(t){
+  var s=STOCKS[t];if(!s)return V.today();
+  head(t,s.name+' · '+s.sec,{back:'rankings',mono:true,right:'<span class="tag m">'+ST[S.stage[t]||0].toUpperCase()+'</span>'});tabs('rankings');
+  var seed=t.charCodeAt(0)*7+t.charCodeAt(1),pts=[],y=s.rs-18;for(var i=0;i<12;i++){seed=(seed*9301+49297)%233280;y+=(seed/233280-.38)*7;pts.push(Math.max(8,Math.min(98,y)))}pts.push(s.rs);
+  var path=pts.map(function(p,i){return (i?'L':'M')+(i*(300/12)).toFixed(1)+' '+(100-p).toFixed(1)}).join(' ');
+  var rank=Object.keys(STOCKS).sort(function(a,b){return STOCKS[b].rs-STOCKS[a].rs}).indexOf(t)+1;
+  return '<section style="display:flex;gap:12px;align-items:stretch"><div class="card" style="position:relative;width:150px;height:150px;flex:none;padding:0;display:flex;align-items:center;justify-content:center">'+ring(s.rs,128)+'<span style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px"><span class="lab m" style="font-size:9px">RS Score</span><b class="m" style="font-size:38px;line-height:1;font-weight:500">'+s.rs+'</b><span class="tag m">'+bandName(s.rs).toUpperCase()+'</span></span></div><div class="card" style="flex:1;padding:6px 16px"><div class="kv"><span>7 days</span><b class="m" style="color:'+(s.d>=0?'var(--elite)':'var(--weak)')+'">'+(s.d>0?'▲ ':s.d<0?'▼ ':'')+Math.abs(s.d)+'</b></div><div class="kv"><span>Rank in demo</span><b class="m">'+rank+' of 10</b></div><div class="kv" style="border:0"><span>Sector</span><b style="font-size:12px;font-weight:500">'+s.sec+'</b></div></div></section>'+
+  '<section class="card"><div class="lab m" style="margin-bottom:10px">RS Score history · 6 months</div><svg role="img" aria-label="RS Score history, ending at '+s.rs+'" viewBox="0 0 300 100" style="width:100%;height:90px;overflow:visible"><path d="'+path+' L300 100 L0 100 Z" fill="'+band(s.rs)+'" opacity=".12"/><path d="'+path+'" fill="none" stroke="'+band(s.rs)+'" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="300" cy="'+(100-s.rs)+'" r="4" fill="'+band(s.rs)+'"/></svg></section>'+
+  '<section class="card" style="display:flex;flex-direction:column;gap:14px"><div class="lab m">Five factors</div>'+FN.map(function(n,i){return '<div style="display:flex;align-items:center;gap:12px"><span style="width:96px;font-size:14px">'+n+'</span><span style="flex:1;height:6px;border-radius:6px;background:var(--line2)"><span style="display:block;height:6px;border-radius:6px;width:'+s.f[i]+'%;background:'+band(s.f[i])+'"></span></span><b class="m" style="width:26px;text-align:right;color:'+band(s.f[i])+'">'+s.f[i]+'</b></div>'}).join('')+'</section>'+
+  (t==='MU'?'<a class="cta" href="#stack-mu" style="display:flex;align-items:center;justify-content:center">Your theses on MU</a><a class="ghost" href="#valuation-mu">Your valuation</a>':'<a class="cta" href="#brief" style="display:flex;align-items:center;justify-content:center">Find theses in Brief</a>')+
+  '<a class="ghost" href="#discussion">Discussion (later)</a>'+sample();
+};
+V.research=function(){
+  head('My Research',MINE.length+' stocks · ranked by your own answers');tabs('research');
+  var c=muConv(),top=seg('res',['By stock','Ranked']);
+  var conv={MU:c.n?'Your growth '+num(S.model.g)+'% · conviction '+c.avg+'%':'No answers yet',NVDA:'Conviction 72% · contrarian',GOOGL:'Conviction 65% · in line',AAPL:'Conviction 58% · contrarian',ADBE:'No answers yet · 2 theses',TSLA:'Conviction 74% against'};
+  if(S.seg.res===1){
+    var gap=Math.round((est()/188-1)*100);
+    var mu=['MU',(c.n?'Your growth '+num(S.model.g)+'% · conviction '+c.avg+'%':'No answers yet'),(gap>=0?'+':'−')+Math.abs(gap)+'%'];var up=[['NVDA','Conviction 72% for','+6%'],['GOOGL','Conviction 65% for','+14%'],['ADBE','Conviction 51% for','+11%']],dn=[['TSLA','Conviction 74% against','−22%'],['INTC','Conviction 69% against','−15%'],['AAPL','Conviction 58% against','−9%'],['AMD','Conviction 49% against','−5%']];if(gap>=0)up.unshift(mu);else dn.push(mu);
+    var L=function(title,rows,col){return '<section class="card" style="padding:14px 16px 2px"><div style="display:flex"><span class="lab m">'+title+'</span><span class="lab m" style="margin-left:auto">Gap</span></div>'+rows.map(function(r,i){return '<a class="row" style="min-height:46px" href="#'+(r[0]==='MU'?'valuation-mu':'stock-'+r[0].toLowerCase())+'"><span class="m mut" style="width:14px;font-size:12px">'+(i+1)+'</span><b class="m" style="width:54px">'+r[0]+'</b><span class="mut" style="flex:1;font-size:12px">'+r[1]+'</span><b class="m" style="font-size:15px;color:'+col+'">'+r[2]+'</b></a>'}).join('')+'</section>'};
+    return top+L('Your estimate above the price',up,'var(--elite)')+L('Your estimate below the price',dn,'var(--weak)')+'<p class="mut" style="font-size:12px;line-height:1.45;margin:0;padding:0 4px">Your own estimates against today\'s prices. A list of your views, not a recommendation.</p>'+sample();
+  }
+  return top+MINE.map(function(t){var s=STOCKS[t],st=S.stage[t]||0;return '<section class="card" style="padding:12px 12px 12px 16px;display:flex;align-items:center;gap:12px"><b class="m" style="width:40px;font-size:22px;color:'+band(s.rs)+'">'+s.rs+'</b><a href="#'+(t==='MU'?'stack-mu':'stock-'+t.toLowerCase())+'" style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px"><b class="m" style="font-size:15px">'+t+'</b><span class="mut" style="font-size:12px">'+conv[t]+'</span><span class="tag m" style="align-self:flex-start">'+ST[st].toUpperCase()+'</span></a><button class="rb" data-act="st" data-t="'+t+'" data-d="-1" aria-label="Downgrade '+t+'">'+ic('down')+'</button><button class="rb" data-act="st" data-t="'+t+'" data-d="1" aria-label="Upgrade '+t+'">'+ic('up')+'</button></section>'}).join('')+'<section class="card" style="display:flex;gap:12px;align-items:center"><b class="m mut" style="width:40px;font-size:22px">–</b><span><b class="m">SQM-B.SN</b><br><span class="mut" style="font-size:12px">Not rated. Matches more than one listing.</span></span></section>';
+};
+V.stack=function(){
+  var c=muConv(),T=BR.filter(function(x){return x.t==='MU'&&ratable(x)});
+  head('MU','Your theses · '+T.length+' in Brief',{back:'research',mono:true,right:'<span class="tag m">'+ST[S.stage.MU].toUpperCase()+'</span>'});tabs('research');
+  return '<section class="card" style="display:flex;flex-direction:column;gap:12px"><div style="display:flex;align-items:center"><span class="lab m">Your numbers against the market</span><span class="tag m" style="margin-left:auto">'+(c.n?'VALUATION CONVICTION '+c.avg+'%':'NO ANSWERS YET')+'</span></div><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px" class="stat"><div><span class="lab m">Above</span><b class="m">'+c.f+'</b><span>answers above the market</span></div><div><span class="lab m">Below</span><b class="m">'+c.a+'</b><span>answers below the market</span></div><div><span class="lab m">RS Score</span><b class="m" style="color:var(--elite)">96</b><span>Elite · ours</span></div></div></section>'+
+  '<section class="card" style="padding:14px 16px 2px"><div style="display:flex"><span class="lab m">Your theses</span><span class="lab m" style="margin-left:auto">Your number</span></div>'+T.map(function(x,i){var a=S.ans[x.id],vs=versus(x);return '<a class="row" style="min-height:74px;align-items:center" href="#brief" data-jump="'+x.id+'"><span class="m mut" style="width:14px;font-size:12px">'+(i+1)+'</span><span style="flex:1;min-width:0"><span class="lab m" style="font-size:9px;color:var(--acc)">'+x.kind.split(' · ')[0]+' · '+(x.side==='for'?'bull':'bear')+'</span><br><b style="font-size:14px;font-weight:500;line-height:1.3">'+x.head+'</b></span><span style="display:flex;flex-direction:column;align-items:flex-end;gap:4px"><span class="m" style="height:26px;padding:0 10px;border-radius:999px;font-size:11px;font-weight:600;display:flex;align-items:center;white-space:nowrap;'+(a?'background:var(--acc-bg);color:var(--acc)':'border:1px solid var(--line2);color:var(--mut)')+'">'+(a?num(a.v)+x.unit:'Answer')+'</span><span class="m mut" style="font-size:11px;white-space:nowrap">'+(a?'conviction '+a.conv+'% · '+vs:'answer to see')+'</span></span></a>'}).join('')+'</section>'+
+  '<a class="cta" href="#valuation-mu" style="display:flex;align-items:center;justify-content:center">Your valuation of MU</a><a class="ghost" href="#check-mu">Check a thesis against the numbers</a><p class="mut" style="font-size:12px;line-height:1.45;margin:0;padding:0 4px">Each answer sets a number in your valuation. Conviction is where you left the ball: 100% holds your own number, 0% takes theirs. Theses you have not answered stay at the market assumption. Only the RS Score ranks the stock.</p>';
+};
+V.valuation=function(){
+  head('MU','Your valuation · sample numbers',{back:'stack-mu',mono:true});tabs('research');
+  var e=est(),M=S.model,F=S.from,rows=[['Revenue growth, 10 years',num(M.g)+'% a year','Price assumes 9% · analysts 8% · members 11%',F.g||'Market default'],['Operating margin, year 10',num(M.m)+'%','Price assumes 27% · members 28%',F.m||'Market default'],['Discount rate','9.5%','Your own input',''],['Terminal growth',M.t.toFixed(1)+'%','Default 2.5%',F.t||'']];
+  return '<section class="card" style="display:flex;flex-direction:column;gap:12px"><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px" class="stat"><div><span class="lab m">Yours</span><b class="m">$'+e+'</b><span>'+impl()+' a year implied</span></div><div><span class="lab m">Community</span><b class="m">$196</b><span>164 members</span></div><div><span class="lab m">Price</span><b class="m">$188</b><span>last close</span></div></div><span class="m" style="align-self:flex-start;padding:3px 9px;border-radius:999px;border:1px solid var(--neutral);color:var(--neutral);font-size:9px;letter-spacing:.1em">COMMUNITY ESTIMATE NEEDS LEGAL SIGN-OFF</span></section>'+
+  '<section class="card" style="padding:14px 16px 2px"><div class="lab m">You · the price · analysts · members</div>'+rows.map(function(r){return '<div class="row" style="min-height:70px"><span style="flex:1;min-width:0"><span class="mut" style="font-size:12px">'+r[0]+'</span><br><b class="m" style="font-size:18px;font-weight:500">'+r[1]+'</b><br><span class="mut" style="font-size:11px">'+r[2]+'</span></span><span class="m mut" style="font-size:11px;text-align:right;max-width:120px">'+(r[3]||'Edit')+'</span></div>'}).join('')+'</section>'+
+  '<p class="mut" style="font-size:12px;line-height:1.45;margin:0;padding:0 4px">'+(Object.keys(S.ans).length?'Your estimate uses the numbers you set in Brief.':'Set a number on a thesis in Brief and your estimate changes here.')+' It is your own estimate, not a Ranked Stocks price target or advice.</p><a class="ghost" href="#brief">Back to Brief</a>';
+};
+V.check=function(){
+  head('MU','Check a thesis',{back:'stack-mu',mono:true});tabs('research');
+  var x=BR[2],a=S.ans[x.id],ch=S.seg.chart,D=[[40,48,70,96,60,58,82,112,52,76],[30,44,52,60,48,66,80,92,70,88],[34,40,58,74,36,30,56,84,22,48]][ch],T=['MU revenue · fiscal years','MU against 3 competitors · revenue index','MU operating margin · since 2016'][ch];
+  var kv=function(l,v){return '<div class="kv"><span>'+l+'</span><b class="m">'+v+'</b></div>'};var bar=a?'<div>'+kv('The thesis','5%')+kv('Analysts expect','8%')+kv('Members, median of '+x.n,x.med+'%')+kv('The price assumes','9%')+kv('You',num(a.v)+'%')+'</div>':'<div style="height:12px;border-radius:12px;background:var(--line2)"></div><span class="mut" style="font-size:11px">Hidden until you answer, so the crowd does not steer you. <a href="#brief" data-jump="c1" style="color:var(--acc)">Answer it in Brief</a>.</span>';
+  return '<section class="card" style="display:flex;flex-direction:column;gap:6px"><span class="lab m" style="color:var(--acc);font-size:9px">Thesis you are checking</span><b style="font-size:15px;font-weight:500;line-height:1.3">'+x.head+'</b><span class="mut" style="font-size:11px">'+(a?'Your number is '+num(a.v)+'%':'Not answered yet')+' · resolves with fiscal 2026 results</span></section>'+
+  '<section class="card" style="display:flex;flex-direction:column;gap:10px"><div style="display:flex;align-items:center"><span class="lab m">Where everyone stands</span>'+(a?'<span class="m" style="margin-left:auto;padding:3px 9px;border-radius:999px;border:1px solid var(--neutral);color:var(--neutral);font-size:9px;letter-spacing:.1em">'+versus(x).toUpperCase()+'</span>':'')+'</div>'+bar+'</section>'+
+  '<div style="display:flex;gap:6px;flex-wrap:wrap">'+['Revenue, last 10 years','Against 3 competitors','Margins since 2016'].map(function(o,i){return '<button class="pill'+(ch===i?' on':'')+'" data-act="seg" data-k="chart" data-i="'+i+'">'+o+'</button>'}).join('')+'</div>'+
+  '<section class="card" style="display:flex;flex-direction:column;gap:12px"><div style="display:flex"><span class="lab m">'+T+'</span><span class="lab m" style="margin-left:auto">Sample</span></div><div style="height:118px;display:flex;align-items:flex-end;gap:6px">'+D.map(function(h,i){return '<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px"><div style="width:100%;height:'+Math.round(h*.85)+'px;border-radius:6px 6px 2px 2px;background:var(--acc);opacity:'+(i===9?1:.45)+'"></div><span class="m mut" style="font-size:9px">'+(16+i)+'</span></div>'}).join('')+'</div><span class="mut" style="font-size:11px">From company filings. Figures only, no opinion.</span></section>'+
+  '<form data-form="ask" style="height:52px;flex:none;border-radius:999px;border:1px solid var(--line2);background:var(--chip);padding:0 7px 0 18px;display:flex;align-items:center;gap:10px"><input name="q" aria-label="Ask about the numbers" placeholder="Ask about the numbers" style="flex:1;min-width:0;background:none;border:0;color:var(--fg);font:inherit;font-size:14px;outline:none"><button aria-label="Ask" style="width:38px;height:38px;border-radius:999px;background:var(--cta);color:var(--cta-ink);display:flex;align-items:center;justify-content:center">'+ic('send',18)+'</button></form><div id="askout" class="mut" style="font-size:12px;padding:0 4px"></div>';
+};
+V.record=function(){
+  head('Your record','Your answers against what happened',{back:'me'});tabs('me');
+  var R=[['ADBE','Revenue grows 10% this year.','You agreed · actual 10.6%','HELD',1],['TSLA','Margins recover to 20% by Q3.','You agreed · actual 17.1%','DID NOT HOLD',0],['NVDA','Data-center growth stays above 40%.','You disagreed · actual 52%','HELD',1]];
+  return '<section class="card stat" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px"><div><span class="lab m">Resolved</span><b class="m">30</b><span>theses you answered</span></div><div><span class="lab m">You</span><b class="m">47%</b><span>14 of 30 right</span></div><div><span class="lab m">Community</span><b class="m">55%</b><span>same 30 theses</span></div></section>'+
+  '<section class="card" style="padding:14px 16px 2px"><div class="lab m">Where your answers miss</div>'+[['Revenue growth theses','You agreed with 7 that did not hold','11 resolved'],['Margin theses','Close to outcomes','8 resolved'],['Bear case theses','You disagreed with 4 that held','6 resolved']].map(function(r){return '<div class="row"><span style="flex:1"><b style="font-size:13px;font-weight:500">'+r[0]+'</b><br><span class="mut" style="font-size:12px">'+r[1]+'</span></span><span class="m mut" style="font-size:10px;text-transform:uppercase">'+r[2]+'</span></div>'}).join('')+'</section>'+
+  '<section class="card" style="padding:14px 16px 2px"><div class="lab m">Recently resolved</div>'+R.map(function(r){return '<div class="row" style="min-height:60px"><b class="m" style="width:46px;font-size:13px">'+r[0]+'</b><span style="flex:1;min-width:0"><span style="font-size:13px;line-height:1.3">'+r[1]+'</span><br><span class="m mut" style="font-size:10px">'+r[2]+'</span></span><span class="m" style="padding:3px 8px;border-radius:999px;border:1px solid '+(r[4]?'var(--elite)':'var(--weak)')+';color:'+(r[4]?'var(--elite)':'var(--weak)')+';font-size:9px;letter-spacing:.1em;white-space:nowrap">'+r[3]+'</span></div>'}).join('')+'</section><p class="mut" style="font-size:12px;line-height:1.45;margin:0;padding:0 4px">A record of past answers. It states what happened and never tells you what to do next. Sample data.</p>';
+};
+V.plans=function(){
+  head('Plans','You are on Free',{back:'me'});tabs('me');
+  var y=S.seg.plan===1,li=function(t){return '<li style="display:flex;gap:10px;font-size:14px;line-height:1.4"><span style="color:var(--acc);display:flex">'+ic('check',18)+'</span>'+t+'</li>'};
+  return '<div class="card" style="background:var(--acc-bg);border-color:transparent;font-size:13px;line-height:1.4">Everything is free during the launch period. Nobody is billed without opting in.</div>'+seg('plan',['Monthly','Yearly · save 31%'])+
+  '<section class="card" style="border-color:var(--acc);display:flex;flex-direction:column;gap:14px"><div style="display:flex;align-items:baseline"><b style="font-size:20px">Local</b><b class="m" style="margin-left:auto;font-size:30px;font-weight:500">'+(y?'$199':'$24')+'</b><span class="m mut" style="font-size:11px;margin-left:6px">/ '+(y?'YEAR':'MONTH')+'</span></div><ul style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:9px">'+li('30 AI equity reports a month')+li('Brief for every stock you track')+li('Typed questions in Check a thesis')+li('No display ads')+'</ul><button class="cta" data-act="demo">Start 7-day free trial</button></section>'+
+  '<section class="card" style="display:flex;flex-direction:column;gap:14px"><div style="display:flex;align-items:baseline"><b style="font-size:20px">Free</b><b class="m" style="margin-left:auto;font-size:30px;font-weight:500">$0</b></div><ul style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:9px">'+li('Daily RS Scores and rankings')+li('2 AI equity reports a month')+li('Brief for 5 tracked stocks')+'</ul></section>';
+};
+V.test=function(){
+  var f=S.form;head('Test a thesis','Approved contributor · dana_k',{back:'me'});tabs('me');
+  var step=function(n,t){return '<span class="lab m">'+n+' · '+t+'</span>'};
+  return '<section class="card" style="display:flex;align-items:center;gap:12px">'+step(1,'Stock')+'<b class="m" style="margin-left:auto;font-size:18px">MU</b><span class="mut" style="font-size:12px">Micron</span><span class="tag m">96</span></section>'+
+  '<section class="card" style="display:flex;flex-direction:column;gap:10px">'+step(2,'Your thesis')+'<div class="seg" style="grid-template-columns:1fr 1fr">'+['Bull case','Bear case'].map(function(o,i){return '<button data-act="fside" data-i="'+i+'" class="'+(f.side===i?'on':'')+'" aria-pressed="'+(f.side===i)+'">'+o+'</button>'}).join('')+'</div></section>'+
+  '<section class="card" style="display:flex;align-items:center;gap:14px"><div style="width:64px;height:96px;flex:none;border-radius:14px;background:linear-gradient(160deg,#1E3A30,#090C0D);display:flex;align-items:center;justify-content:center;color:#fff">'+ic('play',20)+'</div><div style="display:flex;flex-direction:column;gap:6px;min-width:0">'+step(3,'Video')+'<b style="font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(f.file||'No video chosen')+'</b><span class="m mut" style="font-size:11px">Up to 3 min · vertical</span><label style="font-size:12px;color:var(--acc);cursor:pointer">'+(f.file?'Replace':'Choose a video')+'<input type="file" accept="video/*" data-file style="position:absolute;width:1px;height:1px;opacity:0"></label></div></section>'+
+  '<section class="card" style="display:flex;flex-direction:column;gap:8px">'+step(4,'Headline')+'<textarea data-head maxlength="70" rows="2" aria-label="Headline" style="background:none;border:0;color:var(--fg);font:inherit;font-size:15px;line-height:1.35;resize:none;outline:none;width:100%">'+esc(f.head)+'</textarea><span class="m mut" id="hc" style="font-size:10px;align-self:flex-end">'+f.head.length+' / 70</span></section>'+
+  '<section class="card" style="display:flex;flex-direction:column;gap:10px">'+step(5,'Disclosure (required)')+'<div style="display:flex;align-items:center;gap:10px"><span style="flex:1;font-size:14px">Do you hold MU?</span>'+['Yes','No'].map(function(o,i){return '<button class="pill'+(f.hold===i?' on':'')+'" style="height:38px;padding:0 16px;font-size:13px" data-act="fhold" data-i="'+i+'" aria-pressed="'+(f.hold===i)+'">'+o+'</button>'}).join('')+'</div><span class="mut" style="font-size:12px;line-height:1.45">Shown on your video. No price targets, no "buy now" or "sell now", no position sizing. Facts need a source.</span></section>'+
+  '<button class="cta" data-act="submit">Submit for review</button><p class="mut" style="font-size:12px;text-align:center;line-height:1.45;margin:0">Reviewed by Ranked Stocks before it appears in Brief and on the MU page.</p>';
+};
+V.discussion=function(){
+  head('NVDA discussion','Concept · later',{back:'stock-nvda'});tabs('rankings');
+  var P=[['D','dana_k','2h','Outlook factor moved most this week. Worth reading the estimates tab before the call.','RS SNAPSHOT · NVDA 71 · Strong · Outlook 62'],['R','rmiller','5h','My DCF assumptions are in the link, open to pushback on the margin path.','DCF · Shared DCF model'],['T','tlee','1d','Earnings date is set. Previous four quarters are in the clip.','EARNINGS · Next report Friday, before open']];
+  return '<p class="mut" style="font-size:12px;line-height:1.45;margin:0">Member posts are their own views, not Ranked Stocks research or advice. This screen is a concept for a later phase and needs moderation first.</p>'+P.map(function(p){return '<section class="card" style="display:flex;flex-direction:column;gap:10px"><div style="display:flex;align-items:center;gap:10px"><span class="m" style="width:28px;height:28px;border-radius:999px;background:var(--chip);border:1px solid var(--line2);font-size:11px;display:flex;align-items:center;justify-content:center">'+p[0]+'</span><b style="font-size:14px">'+p[1]+'</b><span class="m mut" style="font-size:10px">'+p[2].toUpperCase()+'</span></div><div style="font-size:14px;line-height:1.45">'+p[3]+'</div><div class="m" style="padding:10px 12px;border-radius:12px;border:1px solid var(--line2);font-size:11px;color:var(--mut)">'+p[4]+'</div></section>'}).join('');
+};
+V.me=function(){
+  head('Me','Demo account');tabs('me');
+  var th=document.documentElement.getAttribute('data-theme')||'system',L=function(h,t,s){return '<a class="row" style="min-height:60px" href="#'+h+'"><span style="flex:1"><b style="font-size:15px;font-weight:500">'+t+'</b><br><span class="mut" style="font-size:12px">'+s+'</span></span><span class="mut" style="display:flex">'+ic('right')+'</span></a>'};
+  return '<section class="card" style="padding:6px 18px">'+L('record','Your record','Your answers against what happened')+L('test','Test a thesis','Post a video thesis (approved contributors)')+L('plans','Plans','Free and Local')+L('discussion','Discussion','Concept for a later phase')+'</section>'+
+  '<section class="card" style="display:flex;flex-direction:column;gap:12px"><span class="lab m">Appearance</span><div class="seg" style="grid-template-columns:repeat(3,1fr)">'+['system','light','dark'].map(function(o){return '<button data-act="theme" data-v="'+o+'" class="'+(th===o?'on':'')+'" aria-pressed="'+(th===o)+'">'+o.charAt(0).toUpperCase()+o.slice(1)+'</button>'}).join('')+'</div></section>'+
+  '<button class="ghost" data-act="replay">Replay the opening</button><button class="ghost" data-act="reset">Reset my answers</button>'+
+  '<section class="card" style="font-size:13px;line-height:1.5"><b>About this demo</b><br><span class="mut">A clickable walk-through of the Ranked Stocks phone app. All data is sample data. Nothing is sent anywhere, no video is uploaded, and no trade can be placed.</span></section>';
+};
+
+/* ---------- router ---------- */
+var jump=null;
+function route(){
+  var h=(location.hash||'#today').slice(1),p=h.split('-'),name=p[0],arg=(p[1]||'').toUpperCase();
+  if(!V[name])name='today';
+  var v=$('#view');v.className=name==='brief'?'brief':'';
+  $('#sheet').className='';
+  v.innerHTML=V[name](arg);
+  if(name==='brief'&&jump){var el=document.getElementById('it-'+jump);if(el)v.scrollTop=el.offsetTop;jump=null}else if(name!=='brief')v.scrollTop=0;
+}
+function rerender(keep){var v=$('#view'),y=v.scrollTop;route();if(keep!==false)v.scrollTop=y}
+function setTheme(t){var r=document.documentElement;if(t==='system')r.removeAttribute('data-theme');else r.setAttribute('data-theme',t);try{localStorage.setItem('rs-demo-theme',t)}catch(e){}}
+try{var saved=localStorage.getItem('rs-demo-theme');if(saved==='light'||saved==='dark')document.documentElement.setAttribute('data-theme',saved)}catch(e){}
+
+document.addEventListener('click',function(e){
+  var j=e.target.closest('[data-jump]');if(j)jump=j.getAttribute('data-jump');
+  var b=e.target.closest('[data-act]');if(!b)return;
+  var a=b.dataset.act,v=$('#view');
+  if(a==='seg'){S.seg[b.dataset.k]=+b.dataset.i;rerender()}
+  else if(a==='rv'){S.seg.rv=+b.dataset.i;rerender()}
+  else if(a==='filter'){b.classList.toggle('on')}
+  else if(a==='follow'){e.preventDefault();var w=b.dataset.who;S.follow[w]=!S.follow[w];rerender();toast(S.follow[w]?'Following '+w:'Unfollowed '+w)}
+  else if(a==='keep'){var id=b.dataset.id,x=BR.filter(function(q){return q.id===id})[0];S.kept[id]=!S.kept[id];if(S.kept[id])S.stage[x.t]=Math.max(1,S.stage[x.t]||0);rerender();toast(S.kept[id]?'Added to your '+x.t+' stack':'Removed from your stack')}
+  else if(a==='st'){var t=b.dataset.t;S.stage[t]=Math.max(1,Math.min(4,(S.stage[t]||0)+ +b.dataset.d));rerender()}
+  else if(a==='drop'){S.stage[b.dataset.t]=0;S.kept[b.dataset.id]=false;rerender();toast(b.dataset.t+' dropped from research')}
+  else if(a==='src'){var xs=byId(b.dataset.id);commit(xs,xs.val,'source')}
+  else if(a==='own'){if(e.target.tagName==='INPUT')return;var xo=byId(b.dataset.id);if(S.edit!==xo.id){var cur=S.ans[xo.id];S.edit=xo.id;S.editVal=num(cur&&cur.how==='own'?cur.v:baseOf(xo));rerender();var inp=document.querySelector('#it-'+xo.id+' [data-own]');if(inp){inp.focus();inp.select()}}else saveOwn(xo)}
+  else if(a==='cancelown'){S.edit=null;rerender()}
+  else if(a==='next'){var nx=v.children[+b.dataset.i+1];if(nx)v.scrollTo({top:nx.offsetTop,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
+  else if(a==='play'){S.playing[b.dataset.id]=!S.playing[b.dataset.id];rerender()}
+  else if(a==='sheet'){var s=BR.filter(function(q){return q.id===b.dataset.id})[0],an=S.ans[s.id];$('#sheet').innerHTML='<div class="dim" data-act="close"></div><section class="pan" role="dialog" aria-label="Thesis details"><button data-act="close" aria-label="Close details" style="align-self:center;width:64px;height:20px;display:flex;align-items:center;justify-content:center"><span style="width:40px;height:4px;border-radius:4px;background:var(--mut);opacity:.5"></span></button><span class="lab m" style="color:var(--acc)">'+s.kind+'</span><div style="display:flex;align-items:baseline;gap:10px"><b class="m" style="font-size:32px;line-height:1">'+s.t+'</b><span class="mut" style="font-size:13px">'+STOCKS[s.t].name+'</span></div><b style="font-size:20px;line-height:1.25;font-weight:500">'+s.head+'</b><span class="mut" style="font-size:14px;line-height:1.5">'+s.sum+'</span><div style="border-top:1px solid var(--line)"><div class="kv"><span>Posted by</span><b>'+s.author+' · approved</b></div><div class="kv"><span>Disclosure</span><b>'+s.holds+'</b></div><div class="kv"><span>RS Score</span><b class="m" style="color:var(--elite)">96 · Elite</b></div><div class="kv"><span>Members</span><b class="m">'+(an?'median '+s.med+s.unit+' · '+s.n+' answers':'answer to see')+'</b></div></div><span class="m mut" style="font-size:10px;line-height:1.5">Contributor opinion, not Ranked Stocks · RS Score is a ranking, not advice</span></section>';$('#sheet').className='on'}
+  else if(a==='close'){$('#sheet').className=''}
+  else if(a==='theme'){setTheme(b.dataset.v);rerender()}
+  else if(a==='replay'){splash()}
+  else if(a==='reset'){S.ans={};S.kept={};S.model={g:9,m:27,t:2.5,tm:9};S.from={};S.edit=null;rerender();toast('Answers cleared')}
+  else if(a==='demo'){toast('Demo only. Billing is not connected.')}
+  else if(a==='soon'){toast('In the app this filters Brief. Not wired in the demo.')}
+  else if(a==='fside'){S.form.side=+b.dataset.i;rerender()}
+  else if(a==='fhold'){S.form.hold=+b.dataset.i;rerender()}
+  else if(a==='submit'){if(S.form.hold===null)toast('Say whether you hold MU first.');else toast('Sent for review. Demo only: nothing was uploaded.')}
+});
+document.addEventListener('input',function(e){if(e.target.matches('[data-own]'))S.editVal=e.target.value;if(e.target.matches('[data-head]')){S.form.head=e.target.value;var c=document.getElementById('hc');if(c)c.textContent=e.target.value.length+' / 70'}});
+document.addEventListener('change',function(e){if(e.target.matches('[data-file]')&&e.target.files[0]){S.form.file=e.target.files[0].name;rerender()}});
+document.addEventListener('submit',function(e){e.preventDefault();var q=e.target.q&&e.target.q.value.trim(),o=document.getElementById('askout');if(o)o.textContent=q?'Typed questions are not connected in this demo. In the app this answers from filings, with figures only. Try the three chart buttons above.':''});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){$('#sheet').className='';if(S.edit){S.edit=null;rerender()}}else if(e.key==='Enter'&&S.edit&&e.target.matches('[data-own]')){e.preventDefault();saveOwn(byId(S.edit))}});
+function saveOwn(x){var v=parseFloat(S.editVal);if(isNaN(v)||v<-50||v>100){toast('Type a number first.');return}S.edit=null;commit(x,v,v===baseOf(x)?'hold':'own')}
+function commit(x,v,how,f){var conv=how==='source'?0:how==='between'?Math.round(f*100):100,first=!S.ans[x.id],base=baseOf(x),M=S.model,src=how==='source'?'From '+x.who:how==='between'?'Between you and '+x.who:how==='own'?'Your own number':null;
+  S.ans[x.id]={v:v,how:how,base:base,conv:conv};S.edit=null;M[x.key]=v;if(src)S.from[x.key]=src;
+  if(x.id==='a1'){var f=Math.max(0,Math.min(1,(v-9)/5));M.m=Math.round((27+4*f)*2)/2;M.t=Math.round((2.5+.5*f)*10)/10;if(src){S.from.m=src;S.from.t=src}}
+  S.stage[x.t]=Math.max(1,S.stage[x.t]||0);rerender();
+  toast(how==='hold'?'Held. Your '+x.t+' '+x.short+' stays at '+num(v)+x.unit+'.':'Saved. Your '+x.t+' '+x.short+' is now '+num(v)+x.unit+' · conviction '+conv+'%'+(x.t==='MU'?' · estimate $'+est():'')+'.');
+  var vw=$('#view'),next=vw.children[BR.indexOf(x)+1];if(next)setTimeout(function(){if(vw.classList.contains('brief')&&!S.edit&&!drag&&!wd)vw.scrollTo({top:next.offsetTop,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})},1000)}
+var drag=null;
+function frac(e){var r=drag.t.getBoundingClientRect();return Math.max(0,Math.min(1,(e.clientX-r.left-17)/(r.width-34)))}
+function valAt(x,f){return Math.round((x.val+(baseOf(x)-x.val)*f)*2)/2}
+function dragMove(e){if(!drag)return;var f=frac(e),x=byId(drag.id),k=drag.t.querySelector('.knob');drag.moved=true;k.classList.remove('idle');k.style.left='calc(17px + (100% - 34px)*'+f+')';k.style.top=(66-184*f*(1-f))+'px';k.style.setProperty('--k',kcol(f));var it=drag.t.closest('.it'),bn=it.querySelector('.bignum');if(!bn){bn=document.createElement('div');bn.className='ownbox bignum';it.appendChild(bn)}var ff=f<.06?0:f>.94?1:f;var nv=num(valAt(x,ff))+x.unit;bn.style.setProperty('--k',kcol(f));bn.innerHTML='<span class="lab m" style="font-size:9px">'+x.t+' '+x.short+'</span><b class="'+(nv.length>3?'long':'')+'">'+nv+'</b><span class="m mut" style="font-size:11px;letter-spacing:.1em">CONVICTION '+Math.round(ff*100)+'%</span>';drag.t.closest('.ans').querySelector('.hint').textContent=(f<.06?'Take theirs: ':f>.94?'Hold yours: ':'In between: ')+num(valAt(x,f))+x.unit+' · conviction '+Math.round((f<.06?0:f>.94?1:f)*100)+'% · let go to save'}
+document.addEventListener('pointerdown',function(e){var t=e.target.closest('[data-trk]');if(!t)return;e.preventDefault();drag={t:t,id:t.dataset.id};if(S.edit){S.edit=null}try{t.setPointerCapture(e.pointerId)}catch(_){}dragMove(e)});
+document.addEventListener('pointermove',dragMove);
+document.addEventListener('pointerup',function(e){if(!drag)return;var f=frac(e),x=byId(drag.id);drag=null;commit(x,valAt(x,f),f<.06?'source':f>.94?'hold':'between',f)});
+document.addEventListener('pointercancel',function(){if(drag){drag=null;rerender()}if(wd){wd=null;rerender()}});
+var ms=null;
+function goItem(idx){var vw=$('#view'),n=vw.children.length;idx=Math.max(0,Math.min(n-1,idx));vw.scrollTo({top:vw.children[idx].offsetTop,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
+function curItem(){var vw=$('#view');return Math.round(vw.scrollTop/vw.clientHeight)}
+document.addEventListener('pointerdown',function(e){var vw=$('#view');if(e.pointerType!=='mouse'||e.button!==0||!vw.classList.contains('brief')||!e.target.closest('#view'))return;if(e.target.closest('button,a,input,label,[data-trk],[data-whl],.ownbox,.owndim'))return;ms={y:e.clientY,top:vw.scrollTop,moved:false}});
+document.addEventListener('pointermove',function(e){if(!ms)return;var vw=$('#view'),dy=e.clientY-ms.y;if(Math.abs(dy)>5){ms.moved=true;vw.style.scrollSnapType='none';vw.scrollTop=ms.top-dy}});
+document.addEventListener('pointerup',function(e){if(!ms)return;var vw=$('#view'),m=ms;ms=null;if(!m.moved)return;var dy=e.clientY-m.y;goItem(Math.round(m.top/vw.clientHeight)+(dy<-50?1:dy>50?-1:0));setTimeout(function(){vw.style.scrollSnapType=''},500)});
+document.addEventListener('keydown',function(e){var vw=$('#view');if(!vw.classList.contains('brief')||S.edit||(e.target.matches&&e.target.matches('input,textarea,[data-whl]')))return;var d=(e.key==='ArrowDown'||e.key==='PageDown'||e.key===' ')?1:(e.key==='ArrowUp'||e.key==='PageUp')?-1:0;if(!d)return;if(e.key===' '&&e.target.closest&&e.target.closest('button,a'))return;e.preventDefault();goItem(curItem()+d)});
+var wd=null;
+document.addEventListener('pointerdown',function(e){var w=e.target.closest('[data-whl]');if(!w)return;e.preventDefault();var st=S.stage[w.dataset.t]||0;wd={w:w,t:w.dataset.t,y:e.clientY,start:st,pos:st,moved:false};try{w.setPointerCapture(e.pointerId)}catch(_){}});
+document.addEventListener('pointermove',function(e){if(!wd)return;var dy=e.clientY-wd.y;if(Math.abs(dy)>4)wd.moved=true;wd.pos=Math.max(0,Math.min(4,wd.start+dy/25));[].forEach.call(wd.w.children,function(sp,i){sp.style.cssText=wtf(wd.pos-i)})});
+document.addEventListener('pointerup',function(e){if(!wd)return;var p;if(wd.moved)p=Math.round(wd.pos);else{var r=wd.w.getBoundingClientRect(),rel=e.clientY-(r.top+r.height/2);p=wd.start+(rel<-10?1:rel>10?-1:0)}S.stage[wd.t]=Math.max(0,Math.min(4,p));wd=null;rerender()});
+document.addEventListener('keydown',function(e){if(!e.target.matches||!e.target.matches('[data-whl]'))return;var d=e.key==='ArrowUp'?1:e.key==='ArrowDown'?-1:0;if(!d)return;e.preventDefault();var t=e.target.dataset.t;S.stage[t]=Math.max(0,Math.min(4,(S.stage[t]||0)+d));rerender();var w=document.querySelector('.whl[data-t="'+t+'"]');if(w)w.focus()});
+window.addEventListener('hashchange',route);
+
+function splash(){var s=$('#splash'),c=s.cloneNode(true);c.classList.remove('off');s.parentNode.replaceChild(c,s);var done=function(){c.classList.add('off')};c.addEventListener('click',done);setTimeout(done,window.matchMedia('(prefers-reduced-motion: reduce)').matches?600:2600)}
+route();splash();
+/* If the host page crops the bottom of this frame (a header pushes it down), shrink the app to the part that is on screen. */
+(function(){var app=$('#app');if(!('IntersectionObserver' in window)||window.innerWidth>=520)return;var th=[];for(var i=0;i<=100;i++)th.push(i/100);
+  new IntersectionObserver(function(es){var r=es[es.length-1];if(!r.isIntersecting)return;var vis=r.intersectionRect.height,full=r.boundingClientRect.height;if(vis>320&&vis<full-2&&r.intersectionRect.top<=r.boundingClientRect.top+2)app.style.height=Math.floor(vis)+'px'},{threshold:th}).observe(app);
+  window.addEventListener('resize',function(){app.style.height=''})})();
+})();
+</script>
+</body>
+</html>
