@@ -358,6 +358,54 @@ canvas.cutc{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;di
 .bgs button{position:relative;flex:none;width:66px;height:92px;border-radius:12px;overflow:hidden;border:2px solid transparent;color:#fff}
 .bgs button.on{border-color:var(--acc)}
 .bgs span{position:absolute;left:0;right:0;bottom:0;padding:12px 4px 5px;font-size:11px;font-weight:600;background:linear-gradient(transparent,rgba(0,0,0,.75))}
+/* quick graphic when the topic changes */
+#wipe{position:absolute;inset:0;z-index:15;pointer-events:none;overflow:hidden;visibility:hidden}
+#wipe.go{visibility:visible}
+#wipe b,#wipe .wp{position:absolute;inset:0;transform:translateY(100%)}
+#wipe b{background:#12D67E}
+#wipe .wp{background:#0B3D2C;color:#fff;display:flex;flex-direction:column;justify-content:center;gap:10px;padding:0 28px}
+:root[data-theme=light] #wipe .wp{background:#E4F3EA;color:#0B0D0E}#wipe .wp small{font-size:15px;opacity:.8;line-height:1.4}
+#wipe .wp strong{font-size:38px;line-height:1.1;font-weight:700;letter-spacing:-.02em}
+#wipe.go b{animation:wipe 1.45s cubic-bezier(.7,0,.2,1) forwards}
+#wipe.go .wp{animation:wipe 1.45s cubic-bezier(.7,0,.2,1) .07s forwards}
+#wipe.up b,#wipe.up .wp{animation-name:wipeup}
+@keyframes wipe{0%{transform:translateY(100%)}22%,76%{transform:none}100%{transform:translateY(-101%)}}
+@keyframes wipeup{0%{transform:translateY(-101%)}22%,76%{transform:none}100%{transform:translateY(100%)}}
+@media (prefers-reduced-motion:reduce){#wipe b{display:none}#wipe.go .wp{animation:wfade 1.4s linear forwards!important;transform:none}}
+@keyframes wfade{0%,100%{opacity:0}15%,80%{opacity:1}}
+/* TV channels: Main News, Stock News, Opinion */
+#hdr .chs{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;gap:2px;pointer-events:auto}
+#hdr .chs button{height:44px;padding:0 8px;color:#fff;opacity:.72;font-size:15px;font-weight:600;letter-spacing:-.01em;white-space:nowrap;position:relative;text-shadow:0 1px 4px rgba(0,0,0,.5)}
+#hdr .chs button.on{opacity:1}
+#hdr .chs button.on::after{content:'';position:absolute;left:8px;right:8px;bottom:6px;height:3px;border-radius:2px;background:#12D67E}
+#hdr .recp{position:absolute;right:14px;top:126px;height:36px;padding:0 14px 0 11px;border-radius:999px;background:#fff;color:#07090A;font-size:14px;font-weight:700;display:flex;align-items:center;gap:7px;box-shadow:0 4px 16px rgba(0,0,0,.3)}
+#hdr .recp i{width:12px;height:12px;border-radius:50%;background:#E5372B}
+.nws .ncs{position:absolute;inset:0;width:100%;text-align:left;color:inherit;display:block}
+.nws .nc{position:absolute;left:18px;right:84px;top:146px;bottom:232px;display:none;flex-direction:column;justify-content:center;gap:12px}
+.nws .nc.on{display:flex;animation:ncin .35s ease-out}
+@keyframes ncin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.nws .nk{font-size:15px;font-weight:600;opacity:.75}
+.nws .nb{font:500 76px/1 'IBM Plex Mono',monospace;letter-spacing:-.05em}
+.nws .nt{font-size:30px;line-height:1.2;font-weight:600;letter-spacing:-.015em}
+.nws .nr{display:grid;grid-template-columns:1fr auto;gap:3px 10px;align-items:baseline;font-size:15px;font-weight:600}
+.nws .nr b{font:600 15px 'IBM Plex Mono',monospace}
+.nws .nr span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nws .nr em{grid-column:1/-1;height:7px;border-radius:4px;background:currentColor;opacity:.12;display:block}
+.nws .nr em+i{grid-column:1/-1;height:7px;border-radius:4px;display:block;margin-top:-10px}
+.nws .nc svg{margin-top:0!important}
+.nws .nseg{position:absolute;left:18px;right:84px;top:130px;display:flex;gap:4px;z-index:3;pointer-events:none}
+.nws .nseg i{flex:1;height:3px;border-radius:2px;background:rgba(128,140,136,.45);overflow:hidden}
+.nws .nseg i::after{content:'';display:block;height:100%;width:0;background:currentColor}
+.nws .nseg i.past::after{width:100%}
+.nws .ovl:not(.held)~.nseg i.on::after{animation:nseg 6s linear forwards}
+@keyframes nseg{to{width:100%}}
+@media (prefers-reduced-motion:reduce){.nws .nseg i.on::after{animation:none!important;width:100%}}
+.nws .nsrc{position:absolute;left:18px;right:84px;bottom:212px;font-size:12px;opacity:.75;z-index:3;pointer-events:none}
+.nws.lite{color:#0B0D0E}.nws.lite .tvrail button,.nws.lite .tvrail a{color:#0B0D0E;text-shadow:none}.nws.lite .tvrail .liked{color:var(--love)}.nws.lite .adi{background:rgba(11,13,14,.09)}.nws.lite .bug{color:#0B0D0E}
+#hdr.lt .chs button{color:#0B0D0E;text-shadow:none;opacity:.6}#hdr.lt .chs button.on{opacity:1}#hdr.lt .chs button.on::after{background:#0B7445}
+:root[data-theme=light] #hdr.clear:not(.lt)::before{background:linear-gradient(rgba(0,0,0,.72),rgba(0,0,0,.45) 60%,transparent)}:root[data-theme=light] #hdr.clear:not(.lt) .chs button{opacity:.92}#hdr.lt::before{background:linear-gradient(rgba(255,255,255,.75),transparent)}
+#hdr.lt .ib{background:rgba(255,255,255,.75);color:#0B0D0E!important;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.12)}
+.chx{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:40px;text-align:center;scroll-snap-align:start}
 /* TV comments: each one is a full screen in the feed */
 .tvc{display:block}
 .tvc .cbg{position:absolute;inset:0}
@@ -1036,7 +1084,7 @@ function drawCard(t){var c=$('#shc');if(!c)return;var x=c.getContext('2d'),W=108
  var im=new Image();im.onload=function(){x.drawImage(im,76,84,330,69);F(500,34,1);x.fillStyle='rgba(255,255,255,.8)';var q='rankedstocks.com';x.fillText(q,W-80-x.measureText(q).width,132)};im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(LOGO.replace(/currentColor/g,'#ffffff').replace('height="20" width="95"','height="220" width="1049"'))}
 function shareVal(t){sheet('<b style="font-size:18px">Share your '+t+' value</b><canvas id="shc" width="1080" height="1350" role="img" aria-label="Picture with your '+t+' value"></canvas><button class="btn big2" data-act="dosh" data-t="'+t+'">Share picture</button><button class="btn sec big2" data-act="savesh" data-t="'+t+'">Save picture</button><p class="mut" style="margin:0;font-size:13px;line-height:1.45;text-align:center">Your holdings are never shown. The link opens '+t+' in the app.</p>');var go=function(){drawCard(t)};go();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(go)}
 function cardBlob(cb){var c=$('#shc');try{c.toBlob(cb,'image/png')}catch(e){cb(null)}}
-function shareTv(v){sheet('<b style="font-size:18px">Share this video</b><div class="pvbox" style="width:176px;height:312px;align-self:center"><div class="pvs" style="transform:scale(.4513)"><article class="tvi">'+(v.segs?aiComp(v,'sh')+aiLabel(v):'<div class="tvbg" style="background:linear-gradient(165deg,'+v.bg[0]+','+v.bg[1]+')">'+scene(bgOf(v),v.t)+sil()+'</div>')+ov(v,'full')+'</article></div></div><button class="btn big2" data-act="shtv">Share video</button><p class="mut" style="margin:0;font-size:13px;line-height:1.45;text-align:center">Goes out with the full TV look'+''+' and a link back to the app.</p>')}
+function shareTv(v){sheet('<b style="font-size:18px">Share this video</b><div class="pvbox" style="width:176px;height:312px;align-self:center"><div class="pvs" style="transform:scale(.4513)"><article class="tvi">'+(v.kind==='news'?newsItem(v).replace(/^<article[^>]*>/,'<div class="nws'+(isLight()?' lite':'')+'" style="position:absolute;inset:0">').replace(/<div class="tvrail">.*$/,'')+'</div>':v.segs?aiComp(v,'sh')+aiLabel(v):'<div class="tvbg" style="background:linear-gradient(165deg,'+v.bg[0]+','+v.bg[1]+')">'+scene(bgOf(v),v.t)+sil()+'</div>')+(v.kind==='news'?'':ov(v,'full'))+'</article></div></div><button class="btn big2" data-act="shtv">Share video</button><p class="mut" style="margin:0;font-size:13px;line-height:1.45;text-align:center">Goes out with the full TV look'+''+' and a link back to the app.</p>')}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-act]');if(!b)return;var I=S.iv,t=b.dataset.t;switch(b.dataset.act){
  case 'create':createSheet();break;case 'compose':composeSheet(t,b.dataset.k);break;case 'goiv':ivStart();closeSheet();if(location.hash==='#ontv')route();else location.hash='ontv';break;
  case 'tagbtn':var c=$('#cmt'),n=c.selectionStart,pre=c.value.slice(0,n);if(pre&&!/\s$/.test(pre))pre+=' ';c.value=pre+b.dataset.v+c.value.slice(n);n=pre.length+1;c.focus();c.setSelectionRange(n,n);suggestTags();break;
@@ -1053,7 +1101,7 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
  case 'ivsample':var w=+b.dataset.v;ivAnswer({say:sampleAns(I.t,I.k,I.i,w),weak:w});break;
  case 'ivplay':var pv=$('#ivpv');if(!PL.iv)PL.iv=mkAI(I.v,pv);var on=!PL.iv.on;on?PL.iv.play():PL.iv.pause();pv.classList.toggle('playing',on);b.innerHTML=ic(on?'pause':'play',28);break;
  case 'ivshare':shareTv(I.v);break;case 'ivagain':var tt=I.t,kk=I.k,hh=I.hold;ivStart(tt,kk);S.iv.hold=hh;S.iv.step='rec';route();ivAsk();break;
- case 'ivpub':var v=I.v,q=b.dataset.v;S.myStories.unshift({u:'you',slides:[{t:v.t,time:'now',txt:'I was interviewed about '+STOCKS[v.t].name+' on Ranked Stocks TV.'}]});S.iv=null;if(q==='tv'){S.uploads.unshift(v);S.tvjump=null;location.hash='tv';toast('You are on TV. People who follow '+v.t+' will see it.')}else{location.hash='home';toast('Posted to your story.')}break;
+ case 'ivpub':var v=I.v,q=b.dataset.v;S.myStories.unshift({u:'you',slides:[{t:v.t,time:'now',txt:'I was interviewed about '+STOCKS[v.t].name+' on Ranked Stocks TV.'}]});S.iv=null;if(q==='tv'){S.uploads.unshift(v);S.tvjump=null;setCh('op');location.hash='tv';toast('You are on TV. It is in the Opinion channel.')}else{location.hash='home';toast('Posted to your story.')}break;
 }});
 
 /* ---------------- backgrounds: the room behind a member is never shown ---------------- */
@@ -1088,34 +1136,85 @@ var TC={
  v3:[{u:'dana_k',h:'Energy changes this',x:'Energy storage could be a third of profit by year ten.',l:905},{u:'q_ortega',h:'It bought share',x:'Cutting prices bought market share. Count that too.',l:640},{u:'k_imani',h:'6% is fair',x:'6% is what a normal carmaker earns. Fair.',l:402,vid:1,len:'0:15'},{u:'s_tran',h:'What about software?',x:'What does your model say about software?',l:120}],
  v4:[{u:'r_baker',h:'Show me the trend',x:'Coverage is above one times today. Show me the trend.',l:210},{u:'dana_k',h:'It is about rates',x:'Rates matter more than defaults for this one.',l:144}],
  v6:[{u:'lee_e',h:'Services not enough',x:'Services at 12% growth cannot carry flat iPhone sales forever.',l:377},{u:'q_ortega',h:'Margin is the story',x:'Margin mix is the real story. I use 33%.',l:290},{u:'p_soto',h:'Regulation risk',x:'Regulation is the risk nobody priced.',l:188}],
+ nNVDA:[{u:'q_ortega',h:'Watch the margin',x:'Growth gets the headline. The margin decides the value.',l:688,vid:1,len:'0:21'},{u:'lee_e',h:'The bar is high',x:'Good results are already expected. The guide matters more.',l:451},{u:'dana_k',h:'Ask about supply',x:'I want to hear how much supply they locked in for next year.',l:302}],
+ nAAPL:[{u:'s_tran',h:'Services pay the bills',x:'Services earn a much higher margin than phones.',l:534,vid:1,len:'0:19'},{u:'lee_e',h:'Phones still matter',x:'Most of the money still comes from the iPhone.',l:290}],
+ nTSLA:[{u:'k_imani',h:'One day is noise',x:'One day tells you nothing. Watch deliveries.',l:476,vid:1,len:'0:14'},{u:'m_rivers',h:'Price cuts again',x:'Every price cut shows up in the margin a quarter later.',l:355}],
+ nMU:[{u:'dana_k',h:'Two raises in a row',x:'Two raises in a row. Contract prices explain most of it.',l:590,vid:1,len:'0:20'},{u:'lee_e',h:'Late in the cycle',x:'Outlooks always look best near the top.',l:410}],
+ nm1:[{u:'lee_e',h:'Look at yields',x:'Watch bond yields before you read too much into one day.',l:512,vid:1,len:'0:23'},{u:'r_baker',h:'Utilities joined in',x:'Utilities are rising with chips. Data centres need power.',l:344}],
+ nm2:[{u:'dana_k',h:'NVIDIA sets the tone',x:'NVIDIA results move the whole group, not one stock.',l:620},{u:'q_ortega',h:'Adobe is the test',x:'Adobe shows whether AI helps or hurts software.',l:387,vid:1,len:'0:17'}],
  v5:[{u:'m_rivers',h:'Yields did it',x:'Chip stocks fell after yields rose. Same as last spring.',l:233}]};
 function tcs(id){return (TC[id]||[]).slice().sort(function(a,b){return (b.l+(S.like['c'+b.id]?1:0))-(a.l+(S.like['c'+a.id]?1:0))})}
 Object.keys(TC).forEach(function(k){TC[k].forEach(function(c,i){c.id=k+'c'+i;c.on=k})});
+
+/* ---------------- TV channels ---------------- */
+var CHS=[['main','Main News'],['stocks','Stock News'],['op','Opinion']];S.ch='main';try{var c0=localStorage.getItem('rsb-ch');if(c0==='stocks'||c0==='op')S.ch=c0}catch(e){}
+function setCh(c){S.ch=c;try{localStorage.setItem('rsb-ch',c)}catch(e){}}
+function sgn(v){return (v>=0?'+':'\u2212')+Math.abs(v).toFixed(1)+'%'}
+function nRows(h,rows,unit){var mx=Math.max.apply(0,rows.map(function(r){return Math.abs(r[1])}))||1;return '<div class="nk">'+esc(h)+'</div>'+rows.map(function(r){return '<div class="nr"><span>'+esc(r[0])+'</span><b>'+(r[2]||r[1])+'</b><em></em><i style="width:'+Math.max(4,Math.abs(r[1])/mx*100).toFixed(0)+'%;background:'+(unit==='pct'?(r[1]>=0?upC():dnC()):'#12A06A')+'"></i></div>'}).join('')}
+function nTxt(k,x){return '<div class="nk">'+esc(k)+'</div><div class="nt">'+tickers(x)+'</div>'}
+function mainNews(){var ks=Object.keys(STOCKS),by={};ks.forEach(function(t){var s=STOCKS[t];(by[s.sec]=by[s.sec]||[]).push(s.ch)});
+ var sec=Object.keys(by).map(function(k){var a=by[k];return [k,num1(a.reduce(function(x,y){return x+y},0)/a.length)]}).sort(function(a,b){return b[1]-a[1]}),R=ks.slice().sort(function(a,b){return STOCKS[b].rs-STOCKS[a].rs}),M=ks.slice().sort(function(a,b){return STOCKS[b].ch-STOCKS[a].ch}),pc=function(r){return [r[0],r[1],sgn(r[1])]},up=ks.slice().sort(function(a,b){return STOCKS[b].d-STOCKS[a].d}).slice(0,5);
+ return [
+ {id:'nm1',title:sec[0][0]+' lead the market',sub:sec[sec.length-1][0]+' fall the most today',likes:3120,crawl:sec.map(function(r){return r[0]+' '+sgn(r[1])}).join('   '),cards:[nRows('Average move today, by sector',sec.slice(0,4).concat(sec.slice(-2)).map(pc),'pct'),nRows('Biggest moves',M.slice(0,3).concat(M.slice(-3)).map(function(t){return pc([STOCKS[t].name,STOCKS[t].ch])}),'pct')]},
+ {id:'nm2',title:'Big results are coming',sub:'Adobe on Thursday, NVIDIA next week',likes:1880,crawl:'Adobe reports on Thursday after the close. NVIDIA follows next Wednesday after the close.',cards:['<div class="nk">Dates to watch</div><div class="nt">Adobe<br><span style="opacity:.65;font-size:22px">Thursday, after the close</span></div><div class="nt" style="margin-top:10px">NVIDIA<br><span style="opacity:.65;font-size:22px">Next Wednesday, after the close</span></div>',nTxt('What to look for','NVIDIA: does the operating margin stay near 58%? Adobe: does growth hold as rivals add AI tools?')]},
+ {id:'nm3',title:STOCKS[R[0]].name.split(' ')[0]+' tops the rankings',sub:'Highest RS Scores today',likes:2410,crawl:'The RS Score ranks stocks against others in their league. It is a ranking, not advice.',cards:[nRows('Highest RS Scores',R.slice(0,6).map(function(t){return [STOCKS[t].name,STOCKS[t].rs]})),nRows('Biggest climbers in the rankings',up.map(function(t){return [STOCKS[t].name,STOCKS[t].d,'\u25b2'+STOCKS[t].d]}))]},
+ {id:'nm4',title:'BDC dividends hold up',sub:'Ares Capital keeps its payout',likes:960,crawl:'Ares Capital held its dividend for another quarter. Main Street Capital declared a supplemental dividend.',cards:[nTxt('Dividends','Ares Capital holds its dividend for another quarter. Income covered the payout again.'),nTxt('Also today','Main Street Capital declares a second supplemental dividend this year.')]}
+ ].map(function(v){v.kind='news';v.bg=['#0F3534','#07100F'];v.bgid='studio';return v})}
+function stockNews(t){var s=STOCKS[t],P=isLight()?{paper:1,fg:'#0B0D0E',mut:'rgba(11,13,14,.6)',bar:'rgba(11,13,14,.2)',hi:'rgba(11,13,14,.78)',prop:mix(s.col,'#000000',.28),band:'rgba(11,13,14,.05)',grid:'rgba(11,13,14,.16)',mine:'#A86A08',area:mix(s.col,'#FFFFFF',.6)}:{paper:false,fg:'#fff',mut:'rgba(255,255,255,.65)',bar:'rgba(255,255,255,.3)',hi:'#fff',prop:'#12D67E',band:'rgba(128,140,136,.16)',grid:'rgba(128,140,136,.4)',mine:'#F5C451',area:mix(s.col,'#000000',.45)},n=POSTS.filter(function(p){return p.t===t&&p.src.k==='news'&&p.m.type==='quote'})[0],r=vRec(t,'g5');
+ return {id:'n'+t,kind:'news',t:t,bg:[mix(s.col,'#000000',.5),'#07090A'],bgid:'chart',likes:n?n.likes:640,title:n?n.m.h:s.name+(s.ch>=0?' rises ':' falls ')+Math.abs(s.ch)+'%',sub:n?'Ranked Stocks News \u00b7 '+n.time+' ago':'Ranked Stocks News \u00b7 today',crawl:n?n.m.h+'. '+n.cap:s.bio,
+ cards:['<div class="nk">'+esc(s.name)+' today</div><div class="nb" style="color:'+(s.ch>=0?upC():dnC())+'">'+sgn(s.ch)+'</div><div class="nk">'+money(t,s.px)+' \u00b7 price, last 2 years</div>'+priceSVG(t,P),nTxt(n?'What happened':'No company news today',n?n.cap:'The RS Score is '+s.rs+' out of 100. '+s.bio),'<div class="nk">Revenue growth: '+(r?'your number is '+r.v+'%':'the market average is '+mkt(t,'g5')+'%')+'</div>'+asmSVG(hist(t,'g5'),vOf(t,'g5'),mkt(t,'g5'),null,P,['FY17','FY26','Next years']).replace(r?/This post /g:/This post [^<]*/g,r?'Yours ':'')]}}
+function newsById(id){if(!id||id.charAt(0)!=='n')return null;if(id.indexOf('nm')===0){return mainNews().filter(function(v){return v.id===id})[0]||null}return STOCKS[id.slice(1)]?stockNews(id.slice(1)):null}
+function chOf(id){var v=newsById(id);return v?(v.t?'stocks':'main'):'op'}
+function newsItem(v){var lk=S.like['tv'+v.id],L=isLight(),c=v.t?STOCKS[v.t].col:'#0B7445';
+ return '<article class="tvi nws'+(L?' lite':'')+'" id="tv-'+v.id+'"><div class="tvbg" style="background:'+(L?'linear-gradient(165deg,'+mix(c,'#FFFFFF',.72)+','+mix(c,'#FFFFFF',.92)+')':'linear-gradient(165deg,'+mix(c,'#000000',.55)+',#07090A)')+'"></div><button class="ncs" data-act="nnext" aria-label="Next part of this story">'+v.cards.map(function(x,i){return '<div class="nc'+(i?'':' on')+'">'+x.replace(/<a [^>]*>|<\/a>/g,'')+'</div>'}).join('')+'</button>'+ov(v,'full')+'<div class="nseg">'+v.cards.map(function(x,i){return '<i class="'+(i?'':'on')+'"></i>'}).join('')+'</div><div class="nsrc">Ranked Stocks News \u00b7 sample story and prices</div>'+
+ '<div class="tvrail">'+(v.t?'<a href="#stock-'+v.t.toLowerCase()+'" aria-label="Open '+v.t+'">'+av(v.t,46)+'</a>':'')+'<button class="'+(lk?'liked':'')+'" data-act="tvlike" data-v="'+v.id+'" aria-label="Like">'+ic('heart',32,lk)+'<span>'+fmt(v.likes+(lk?1:0))+'</span></button>'+(v.t?'<button data-act="editk" data-t="'+v.t+'" data-k="g5"><span class="adi">'+ic('edit',22)+'</span>Adjust</button>':'')+cbtns(v)+'<button data-act="share" aria-label="Share">'+ic('send',28)+'Share</button></div></article>'}
+function nNext(a){var c=a.querySelectorAll('.nc'),g=a.querySelectorAll('.nseg i'),i=0;c.forEach(function(x,j){if(x.classList.contains('on'))i=j});i=(i+1)%c.length;c.forEach(function(x,j){x.classList.toggle('on',j===i);g[j].className=j<i?'past':j===i?'on':''})}
+document.addEventListener('animationend',function(e){if(e.animationName==='nseg'){var a=e.target.closest('.nws');if(a&&!a.closest('.pvs'))nNext(a)}});
+/* swipe left or right to change channel */
+var sw=null;document.addEventListener('touchstart',function(e){sw=/^#tv(c-|$)/.test(location.hash)&&e.touches.length===1&&e.target.closest('#view')?[e.touches[0].clientX,e.touches[0].clientY]:null},{passive:true});
+document.addEventListener('touchend',function(e){if(!sw)return;var t=e.changedTouches[0],x=t.clientX-sw[0],y=t.clientY-sw[1];sw=null;if(Math.abs(x)<70||Math.abs(x)<2*Math.abs(y))return;var i=CHS.map(function(c){return c[0]}).indexOf(location.hash==='#tv'?S.ch:'op')+(x<0?1:-1);if(CHS[i]){setCh(CHS[i][0]);if(location.hash==='#tv')route();else location.hash='tv'}},{passive:true});
+function chHead(ch,id){head((id?'<a class="ib" href="#tv" data-act="tvcback" data-v="'+id+'" aria-label="Back to the news" style="color:#fff">'+ic('back')+'</a>':'<button class="ib" data-act="tvstyle" aria-label="Change the TV look" style="color:#fff">'+ic('aa')+'</button>')+'<div class="chs" role="tablist">'+CHS.map(function(c){return '<button role="tab" data-act="setch" data-v="'+c[0]+'" aria-selected="'+(ch===c[0])+'" class="'+(ch===c[0]?'on':'')+'">'+c[1]+'</button>'}).join('')+'</div>'+(id?'<button class="recp" data-act="tvcnew" data-v="'+id+'"><i></i>Reply</button>':ch==='op'?'<a class="recp" href="#ontv"><i></i>Record</a>':''),'clear'+(ch!=='op'&&isLight()?' lt':''));nav('tv',!isLight())}
+function opinions(){var c=[];Object.keys(TC).forEach(function(k){TC[k].forEach(function(x){c.push(x)})});var mine=c.filter(function(x){return x.u==='you'}).reverse();
+ return S.uploads.concat(mine,TVV.concat(c.filter(function(x){return x.u!=='you'})).sort(function(a,b){return (b.likes||b.l)-(a.likes||a.l)}))}
+
+var tvById00=tvById;tvById=function(id){return tvById00(id)||newsById(id)};
 var tvById0=tvById;tvById=function(id){var v=tvById0(id);if(v)return v;var f=null;Object.keys(TC).forEach(function(k){TC[k].forEach(function(c){if(c.id===id)f=c})});return f};
-function cbtns(v){var n=(TC[v.id]||[]).length;return '<button data-act="'+(n?'tvcm':'tvcnew')+'" data-v="'+v.id+'" class="'+(n&&S.tvc?'con':'')+'" aria-pressed="'+!!(n&&S.tvc)+'" aria-label="'+(n?'Show comments between stories':'Add the first comment')+'"><span class="adi">'+ic('comment',22)+'</span>'+(n||'Add')+'</button>'+(n?'<a href="#tvc-'+v.id+'" aria-label="Expand: watch every comment"><span class="adi">'+ic('expand',21)+'</span>Expand</a>':'')}
+function cbtns(v){var n=(TC[v.id]||[]).length;return '<a href="#tvc-'+v.id+'" aria-label="'+(n?'Watch '+n+' comments in Opinion':'Add the first comment')+'"><span class="adi">'+ic('comment',22)+'</span>'+(n||'Add')+'</a>'}
 var CBG={lee_e:'#4B2E83',k_imani:'#7A2C7E',m_rivers:'#8A3524',p_soto:'#0E5A55',r_baker:'#7A4510',s_tran:'#6B4E12',dana_k:'#2A429E',q_ortega:'#1F6349',you:'#0B6B45'};
 function cItem(c,i,n,all){var v=tvById0(c.on),col=CBG[c.u]||'#33415C',vid=c.vid||c.url,L=isLight()&&!vid,lk=S.like['c'+c.id],len=c.x.length,fs=len<40?38:len<75?32:len<110?27:24,me=c.u==='you',ink=L?'color:#0B0D0E;text-shadow:none':'';
  var o=ov({t:v.t,title:c.h,sub:'Member opinion on '+(v.t?STOCKS[v.t].name:'the market'),crawl:v.crawl},'full').replace(/<span class="k"[^>]*>[^<]*<\/span>|<div class="lt1">(?=<span class="t")/,function(m){var k='<span class="k" style="background:'+col+'">'+(me?'You':'@'+c.u)+'</span>';return m.indexOf('<div')===0?m+k:k});
  return '<article class="tvi tvc'+(vid?' isvid':'')+(L?' lite':'')+'" id="tv-'+c.id+'"><div class="cbg" style="background:linear-gradient(165deg,'+(L?mix(col,'#FFFFFF',.74)+','+mix(col,'#FFFFFF',.92):col+','+mix(col,'#000000',.74))+')">'+(c.url?cutHTML(c.url,c.bgid||S.bg,v.t):c.vid?scene(BGS[(c.l||0)%4][0],v.t)+sil():'')+'</div>'+o+
- '<button class="pip" data-act="tvcsrc" data-v="'+c.on+'" aria-label="Back to the story: '+esc(v.title)+'" style="'+(v.bg?'background:linear-gradient(165deg,'+v.bg[0]+','+v.bg[1]+')':'')+'">'+(v.segs?whoSVG('guest',0,v.bgid,v.t):scene(bgOf(v),v.t)+sil())+(v.t?'<span class="pk" style="background:'+STOCKS[v.t].col+'">'+v.t+'</span>':'')+'<span class="pt">'+esc(v.title)+'</span></button><span class="ctag">'+(all?'Comment':'Top comment')+' '+(i+1)+' of '+n+'</span>'+
+ '<button class="pip" data-act="tvcsrc" data-v="'+c.on+'" aria-label="Back to the story: '+esc(v.title)+'" style="'+(v.bg?'background:linear-gradient(165deg,'+v.bg[0]+','+v.bg[1]+')':'')+'">'+(v.segs?whoSVG('guest',0,v.bgid,v.t):scene(bgOf(v),v.t)+(v.kind==='news'?'':sil()))+(v.t?'<span class="pk" style="background:'+STOCKS[v.t].col+'">'+v.t+'</span>':'')+'<span class="pt">'+esc(v.title)+'</span></button><span class="ctag">'+(all===2?(v.kind==='news'?'Reply to the news':'Reply to @'+v.u):'Comment '+(i+1)+' of '+n)+'</span>'+
  (vid?'<button class="tvplay" data-act="tvplay" data-v="'+c.id+'" aria-label="Play or pause">'+ic('play',28)+'</button>':'<div class="ctx" style="font-size:'+fs+'px;'+ink+'">'+tickers(c.x,v.t||'')+'</div>')+
  '<div class="tvrail"><span>'+uav(c.u,46)+'</span><button class="'+(lk?'liked':'')+'" data-act="clike" data-v="'+c.id+'" aria-label="Like" style="'+(lk?'':ink)+'">'+ic('heart',32,lk)+'<span>'+fmt(c.l+(lk?1:0))+'</span></button><button data-act="tvcnew" data-v="'+c.on+'" aria-label="Add your comment" style="'+ink+'">'+ic('comment',29)+'Add</button>'+(me?'':'<button data-act="report" data-u="'+c.u+'" data-kind="comment" aria-label="Report" style="'+ink+'">'+ic('flag',25)+'Report</button>')+'</div></article>'}
 function moreItem(v,n){return ''}
-V.tv=function(){head('<h1 style="color:#fff">Market News</h1><span class="flex"></span><button class="ib" data-act="tvstyle" aria-label="Change the TV look" style="color:#fff">'+ic('aa')+'</button><a class="ib" href="#ontv" aria-label="Get on TV" style="color:#fff">'+ic('plus')+'</a>','clear');nav('tv',!isLight());
- return S.uploads.concat(TVV).map(function(v){var cs=S.tvc?tcs(v.id).slice(0,3):[];return tvItem(v)+cs.map(function(c,i){return cItem(c,i,cs.length)}).join('')}).join('')};
-V.tvc=function(id){var v=tvById0(id);if(!v)return V.tv();var cs=tcs(id);head('<a class="ib" href="#tv" data-act="tvcback" data-v="'+id+'" aria-label="Back to Market News" style="color:#fff">'+ic('back')+'</a><h1 style="color:#fff">'+cs.length+(cs.length===1?' comment':' comments')+'</h1><span class="flex"></span><button class="ib" data-act="tvcnew" data-v="'+id+'" aria-label="Add your comment" style="color:#fff">'+ic('plus')+'</button>','clear');nav('tv',!isLight());return cs.map(function(c,i){return cItem(c,i,cs.length,1)}).join('')};
+V.tv=function(){var to=S.tvjump||S.tvpos;if(to&&(newsById(to)||tvById(to))){var hc=chOf(to);if(!(hc==='op'&&S.ch==='op'))setCh(hc)}
+ chHead(S.ch);
+ if(S.ch==='main')return mainNews().map(newsItem).join('');
+ if(S.ch==='op')return opinions().map(function(x){return x.on?cItem(x,0,0,2):tvItem(x)}).join('');
+ var L=follows().sort(function(a,b){return Math.abs(STOCKS[b].ch)-Math.abs(STOCKS[a].ch)}),x=to&&newsById(to);if(x&&x.t&&L.indexOf(x.t)<0)L.unshift(x.t);
+ return L.length?L.map(function(t){return newsItem(stockNews(t))}).join(''):'<div class="chx"><b style="font-size:20px">No stocks yet</b><span class="mut">Follow a stock and its news plays here.</span><a class="btn" href="#explore">Find stocks</a></div>'};
+V.tvc=function(id){var v=tvById0(id);if(!v)return V.tv();var cs=tcs(id);chHead('op',id);S.past=false;
+ return (cs.length?cs.map(function(c,i){return cItem(c,i,cs.length,1)}).join(''):'<div class="chx"><b style="font-size:20px">No comments yet</b><span class="mut">Be the first to reply to "'+esc(v.title)+'", or scroll for other opinions.</span></div>')+
+ '<i id="tvrest" hidden></i>'+opinions().filter(function(x){return x.id!==id&&x.on!==id}).map(function(x){return x.on?cItem(x,0,0,2):tvItem(x)}).join('')};
+function wipe(big,small,up){var w=$('#wipe');if(!w){w=document.createElement('div');w.id='wipe';w.setAttribute('role','status');$('#view').parentNode.appendChild(w)}w.className='';w.innerHTML='<b></b><div class="wp"><small>'+esc(small)+'</small><strong>'+esc(big)+'</strong></div>';void w.offsetWidth;w.className='go'+(up?' up':'');clearTimeout(w.tm);w.tm=setTimeout(function(){w.className='';w.innerHTML=''},1650)}
+/* scrolling past a story's last comment carries on into the rest of Opinion */
+function tvPast(quiet){if(location.hash.indexOf('#tvc-')!==0)return;var m=$('#tvrest'),f=m&&m.nextElementSibling,v=$('#view');if(!f)return;var past=v.scrollTop>f.offsetTop-v.clientHeight*.5;if(past===S.past)return;S.past=past;var id=location.hash.slice(5),st=tvById(id),q=$('#hdr .recp');
+ if(q)q.outerHTML=past?'<a class="recp" href="#ontv"><i></i>Record</a>':'<button class="recp" data-act="tvcnew" data-v="'+id+'"><i></i>Reply</button>';
+ if(!quiet)past?wipe('More opinions','That was "'+st.title+'"'):wipe(st.title,'Back to comments on',1)}
+document.addEventListener('scroll',function(e){if(e.target&&e.target.id==='view')tvPast()},true);
 function tvAt(id){var el=document.getElementById('tv-'+id),v=$('#view');if(el){v.style.scrollSnapType='none';v.scrollTop=el.offsetTop;requestAnimationFrame(function(){v.style.scrollSnapType=''})}}
 function cSheet(id){var v=tvById0(id);S.cv=null;sheet('<b style="font-size:18px">Your comment</b><span class="mut" style="font-size:14px;margin-top:-6px">On "'+esc(v.title)+'". It airs full screen, like a news story.</span><div class="fld"><label class="lab" for="tch">Headline for the banner</label><input type="text" id="tch" maxlength="28" placeholder="A few words"></div><div class="fld"><label class="lab" for="tcx">What you think <span id="tcn">0/140</span></label><textarea class="ta" id="tcx" maxlength="140" style="min-height:84px;font-size:17px" placeholder="One or two sentences"></textarea></div><label class="btn sec filebtn big2" id="tcvl">'+ic('video',18)+' Or say it on video<input type="file" accept="video/*" capture="user" data-tcv></label><div id="cprev" data-t="'+(v.t||'')+'"></div><button class="btn big2" data-act="tvcpost" data-v="'+id+'">Post comment</button>');setTimeout(function(){var t=$('#tch');if(t)t.focus()},60)}
 document.addEventListener('input',function(e){if(e.target.id==='tcx')$('#tcn').textContent=e.target.value.length+'/140'});
 document.addEventListener('change',function(e){var x=e.target;if(x.matches&&x.matches('[data-tcv]')&&x.files&&x.files[0]){S.cv=URL.createObjectURL(x.files[0]);var l=$('#tcvl');if(l){l.style.display='none';$('#cprev').innerHTML='<div style="display:flex;gap:12px"><div style="position:relative;width:104px;height:185px;border-radius:12px;overflow:hidden;background:#0F3534;flex:none">'+cutHTML(S.cv,S.bg,$('#cprev').dataset.t)+'</div><div style="min-width:0;flex:1"><b style="font-size:14px">Pick a background</b><p class="mut" style="margin:2px 0 8px;font-size:13px">Only you are shown.</p>'+bgPick($('#cprev').dataset.t)+'</div></div>'}}});
 var playTv1=playTv;playTv=function(id){playTv1(id);var el=document.getElementById('tv-'+id),vd=el&&el.classList.contains('tvc')&&el.querySelector('.cbg video');if(vd){S.playing[id]?vd.play().catch(function(){}):vd.pause()}};
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-act]');if(!b)return;var id=b.dataset.v;switch(b.dataset.act){
- case 'tvcm':S.tvc=!S.tvc;try{localStorage.setItem('rsb-tvc',S.tvc?'1':'')}catch(x){}route();tvAt(id);toast(S.tvc?'Top 3 comments now follow each story. Keep scrolling.':'Comments off. Stories only.');break;
+ case 'setch':setCh(b.dataset.v);if(location.hash!=='#tv')location.hash='tv';else route();break;case 'nnext':nNext(b.closest('.nws'));break;
  case 'tvcnew':cSheet(id);break;
- case 'tvcsrc':if(location.hash.indexOf('#tvc-')===0){S.tvpos=id;location.hash='tv'}else tvAt(id);break;
+ case 'tvcsrc':S.tvpos=id;if(location.hash==='#tv')route();else location.hash='tv';break;
  case 'tvcback':e.preventDefault();S.tvpos=id;location.hash='tv';break;
  case 'clike':var c=tvById(id),k='c'+id;S.like[k]=!S.like[k];b.classList.toggle('liked',S.like[k]);b.innerHTML=ic('heart',32,S.like[k])+'<span>'+fmt(c.l+(S.like[k]?1:0))+'</span>';break;
- case 'tvcpost':var x=$('#tcx').value.trim(),hd=$('#tch').value.trim();if(hd.length<3){toast('Add a headline for the banner.');break}if(!S.cv&&x.length<3){toast('Write what you think, or add a video.');break}var n={id:id+'me'+(++S.up),on:id,u:'you',h:hd,x:x,l:0};if(S.cv){n.url=S.cv;n.bgid=S.bg}(TC[id]=TC[id]||[]).push(n);closeSheet();if(location.hash==='#tvc-'+id)route();else location.hash='tvc-'+id;setTimeout(function(){tvAt(n.id);toast('Posted. It joins the top 3 if members like it.')},80);break;
+ case 'tvcpost':var x=$('#tcx').value.trim(),hd=$('#tch').value.trim();if(hd.length<3){toast('Add a headline for the banner.');break}if(!S.cv&&x.length<3){toast('Write what you think, or add a video.');break}var n={id:id+'me'+(++S.up),on:id,u:'you',h:hd,x:x,l:0};if(S.cv){n.url=S.cv;n.bgid=S.bg}(TC[id]=TC[id]||[]).push(n);closeSheet();if(location.hash==='#tvc-'+id)route();else location.hash='tvc-'+id;setTimeout(function(){tvAt(n.id);toast('Posted here and in the Opinion channel.')},80);break;
 }});
 
 /* ---------------- router ---------------- */
@@ -1144,7 +1243,7 @@ var bandIO=null;
 function watchBands(){if(bandIO)bandIO.disconnect();if(!('IntersectionObserver' in window))return;
  bandIO=new IntersectionObserver(function(es){es.forEach(function(e){if(e.intersectionRatio>=.5)e.target.classList.remove('held');else if(e.intersectionRatio<.05)e.target.classList.add('held')})},{root:$('#view'),threshold:[0,.05,.5]});
  document.querySelectorAll('#view .tvi .ovl,#view .post .ovl').forEach(function(o){if(o.closest('.pvs'))return;o.classList.add('held');bandIO.observe(o)})}
-function rerender(){var v=$('#view'),y=v.scrollTop,hid=$('#hdr').classList.contains('hid');route();v.scrollTop=y;$('#hdr').classList.toggle('hid',hid)}
+function rerender(){var v=$('#view'),y=v.scrollTop,hid=$('#hdr').classList.contains('hid');route();v.scrollTop=y;tvPast(1);$('#hdr').classList.toggle('hid',hid)}
 function playTv(id){var v=tvById(id),el=document.getElementById('tv-'+id);if(!v||!el)return;var on=!S.playing[id];
  Object.keys(S.playing).forEach(function(k){if(k!==id&&S.playing[k]){S.playing[k]=false;var o=document.getElementById('tv-'+k);if(o){o.classList.remove('playing');var b=o.querySelector('.tvplay');if(b)b.innerHTML=ic('play',28)}if(PL['tv'+k])PL['tv'+k].pause()}});
  S.playing[id]=on;el.classList.toggle('playing',on);el.querySelector('.tvplay').innerHTML=ic(on?'pause':'play',28);
